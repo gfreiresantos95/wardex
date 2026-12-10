@@ -7,6 +7,7 @@ import com.gabrielfreire.wardex.data.local.WardexDatabase
 import com.gabrielfreire.wardex.data.local.toEntity
 import com.gabrielfreire.wardex.data.remote.ChampionRemoteDataSource
 import com.gabrielfreire.wardex.data.repository.DefaultChampionRepository
+import com.gabrielfreire.wardex.di.NetworkModule
 import com.gabrielfreire.wardex.testutil.champion
 import com.gabrielfreire.wardex.testutil.inMemoryDatabase
 import io.mockk.mockk
@@ -31,7 +32,7 @@ class GetChampionsFeedUseCaseTest {
     fun setUp() {
         database = inMemoryDatabase()
         dao = database.championDao()
-        val repository = DefaultChampionRepository(mockk<ChampionRemoteDataSource>(), dao)
+        val repository = DefaultChampionRepository(mockk<ChampionRemoteDataSource>(), dao, NetworkModule.provideJson())
         getChampionsFeed = GetChampionsFeedUseCase(repository)
     }
 

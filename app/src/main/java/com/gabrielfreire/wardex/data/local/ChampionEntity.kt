@@ -38,3 +38,16 @@ data class CacheInfoEntity(
         const val SINGLE_ROW_ID = 0
     }
 }
+
+/**
+ * Detalhes de um campeão, guardados como vieram da API (JSON do `ChampionDetailDto`).
+ * A conversão para o modelo de domínio acontece na leitura, no repository.
+ *
+ * @property version versão do patch em que os detalhes foram baixados.
+ */
+@Entity(tableName = "champion_details")
+data class ChampionDetailEntity(
+    @PrimaryKey val id: String,
+    val version: String,
+    val payload: String,
+)

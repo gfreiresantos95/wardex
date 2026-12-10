@@ -1,20 +1,25 @@
 package com.gabrielfreire.wardex.data.repository
 
 import com.gabrielfreire.wardex.data.local.ChampionDao
+import com.gabrielfreire.wardex.data.local.ChampionDetailEntity
 import com.gabrielfreire.wardex.data.local.WardexDatabase
 import com.gabrielfreire.wardex.data.local.toEntity
 import com.gabrielfreire.wardex.data.remote.ChampionRemoteDataSource
 import com.gabrielfreire.wardex.data.remote.RemoteError
+import com.gabrielfreire.wardex.di.NetworkModule
 import com.gabrielfreire.wardex.domain.model.FailureReason
 import com.gabrielfreire.wardex.domain.model.RefreshResult
 import com.gabrielfreire.wardex.testutil.champion
+import com.gabrielfreire.wardex.testutil.championDetailDto
 import com.gabrielfreire.wardex.testutil.inMemoryDatabase
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,7 +37,7 @@ class DefaultChampionRepositoryTest {
     fun setUp() {
         database = inMemoryDatabase()
         dao = database.championDao()
-        repository = DefaultChampionRepository(remote, dao)
+        repository = DefaultChampionRepository(remote, dao, NetworkModule.provideJson())
     }
 
     @After
@@ -107,5 +112,69 @@ class DefaultChampionRepositoryTest {
         assertEquals(RefreshResult.Failed(FailureReason.INVALID_DATA), result)
         assertEquals(listOf("Ahri"), dao.getAll().map { it.id })
         assertEquals("16.23.1", dao.getCacheInfo()?.version)
+    }
+
+    @Test
+    fun `detalhe nao salvo e baixado na versao da lista e salvo`() = runTest {
+        dao.replaceAll("16.23.1", listOf(champion("Ahri").toEntity(0)))
+        coEvery { remote.fetchChampionDetail("16.23.1", "Ahri") } returns championDetailDto("Ahri")
+
+        val result = repository.refreshChampionDetail("Ahri")
+
+        assertEquals(RefreshResult.Updated, result)
+        val detail = repository.observeChampionDetail("Ahri").first()
+        assertEquals("Ahri", detail?.name)
+        assertEquals(
+            "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/spell/AhriQ.png",
+            detail?.abilities?.get(1)?.icon
+        )
+        coVerify(exactly = 0) { remote.fetchLatestVersion() }
+    }
+
+    @Test
+    fun `detalhe salvo na mesma versao nao e baixado de novo`() = runTest {
+        dao.replaceAll("16.24.1", listOf(champion("Ahri").toEntity(0)))
+        coEvery { remote.fetchChampionDetail("16.24.1", "Ahri") } returns championDetailDto("Ahri")
+        repository.refreshChampionDetail("Ahri")
+
+        val result = repository.refreshChampionDetail("Ahri")
+
+        assertEquals(RefreshResult.UpToDate, result)
+        coVerify(exactly = 1) { remote.fetchChampionDetail(any(), any()) }
+    }
+
+    @Test
+    fun `detalhe salvo ilegivel e baixado de novo`() = runTest {
+        dao.replaceAll("16.24.1", listOf(champion("Ahri").toEntity(0)))
+        dao.upsertDetail(ChampionDetailEntity(id = "Ahri", version = "16.24.1", payload = "{quebrado"))
+        coEvery { remote.fetchChampionDetail("16.24.1", "Ahri") } returns championDetailDto("Ahri")
+
+        assertNull(repository.observeChampionDetail("Ahri").first())
+        assertEquals(RefreshResult.Updated, repository.refreshChampionDetail("Ahri"))
+        assertEquals("Ahri", repository.observeChampionDetail("Ahri").first()?.name)
+    }
+
+    @Test
+    fun `patch novo apaga os detalhes salvos da versao anterior`() = runTest {
+        dao.replaceAll("16.23.1", listOf(champion("Ahri").toEntity(0)))
+        coEvery { remote.fetchChampionDetail("16.23.1", "Ahri") } returns championDetailDto("Ahri")
+        repository.refreshChampionDetail("Ahri")
+        coEvery { remote.fetchLatestVersion() } returns "16.24.1"
+        coEvery { remote.fetchChampions("16.24.1") } returns listOf(champion("Ahri"))
+
+        repository.refresh()
+
+        assertNull(repository.observeChampionDetail("Ahri").first())
+    }
+
+    @Test
+    fun `falha ao baixar o detalhe vira Failed sem lancar excecao`() = runTest {
+        dao.replaceAll("16.24.1", listOf(champion("Ahri").toEntity(0)))
+        coEvery { remote.fetchChampionDetail("16.24.1", "Ahri") } throws RemoteError.Network(IOException("offline"))
+
+        val result = repository.refreshChampionDetail("Ahri")
+
+        assertEquals(RefreshResult.Failed(FailureReason.NO_CONNECTION), result)
+        assertNull(repository.observeChampionDetail("Ahri").first())
     }
 }

@@ -28,6 +28,7 @@ class HomeScreenTest {
 
     private var refreshCalls = 0
     private var dismissCalls = 0
+    private val clickedChampions = mutableListOf<String>()
 
     private fun setScreen(uiState: HomeUiState, list: List<Champion> = emptyList()) {
         composeRule.setContent {
@@ -37,6 +38,7 @@ class HomeScreenTest {
                     champions = flowOf(PagingData.from(list)).collectAsLazyPagingItems(),
                     onRefresh = { refreshCalls++ },
                     onRefreshErrorDismiss = { dismissCalls++ },
+                    onChampionClick = { clickedChampions += it },
                 )
             }
         }
@@ -91,5 +93,16 @@ class HomeScreenTest {
 
         assertEquals(1, refreshCalls)
         assertEquals(1, dismissCalls)
+    }
+
+    @Test
+    fun tocarNoCarrosselOuNaLista_abreODetalheDoCampeao() {
+        setScreen(HomeUiState.Content(listOf(champion("Ahri"))), list = listOf(champion("Zed")))
+
+        composeRule.onNodeWithText("Ahri").performClick()
+        composeRule.onNodeWithTag(ChampionListTestTag).performScrollToKey("Zed")
+        composeRule.onNodeWithText("Zed").performClick()
+
+        assertEquals(listOf("Ahri", "Zed"), clickedChampions)
     }
 }

@@ -34,12 +34,11 @@ Data Dragon (CDN da Riot) ──► Retrofit/serialização ──► Repository
 | Rede | Retrofit + OkHttp + kotlinx.serialization | |
 | Cache de dados | Room | Base do modo offline |
 | Paginação | Paging 3 (`paging-compose`) | |
+| Navegação | Navigation Compose (rotas tipadas) | Desde a Etapa 10 (tela de detalhe) |
 | Imagens | Coil 3 | Cache em memória e em disco |
 | Testes | JUnit, MockK, Turbine, kotlinx-coroutines-test, MockWebServer, Robolectric, Compose UI Test | Robolectric roda Room e Android na JVM, sem emulador |
 | Qualidade | Android Lint + detekt (com regras de formatação e de Compose) | Ver decisão 4 |
 | CI | GitHub Actions (build, testes, lint) | |
-
-Navigation Compose entra na versão 2, junto com a tela de detalhe.
 
 ## Etapas
 
@@ -108,11 +107,18 @@ Navigation Compose entra na versão 2, junto com a tela de detalhe.
 
 As etapas 0 a 8 foram feitas no repositório anterior; a numeração continua a partir delas.
 
+### Etapa 10: tela de detalhe ✅
+- [x] Endpoint `champion/{id}.json`, DTOs e mapper para o modelo `ChampionDetail` (história, atributos, passiva e habilidades, skins e dicas)
+- [x] Cache dos detalhes no Room (tabela `champion_details`, migração automática 1 → 2) com teste de migração
+- [x] Navigation Compose com rotas tipadas: carrossel e lista abrem o detalhe
+- [x] Tela de detalhe com carregamento, erro com "tentar novamente" e previews
+- [x] Testes de rede, repository, migração, ViewModel e UI
+
 ## Decisões
 
 1. **Ordenação e critério do carrossel:** na versão 1, os campeões aparecem na ordem em que vêm da API. Na versão 2, a ordenação será alterada com base em análises.
 2. **Idioma dos dados:** na versão 1, `pt_BR` fixo. Na versão 2, essa funcionalidade será atualizada.
-3. **Tela de detalhe:** fica para a versão 2.
+3. **Tela de detalhe:** feita na versão 2 (Etapa 10; ver decisão 8).
 4. **Lint: detekt.** Além do Android Lint, que já vem com o AGP e cobre problemas específicos do Android, o projeto usa o detekt com:
    - o rule set `detekt-formatting`, que roda as regras do ktlint e garante um estilo de formatação único;
    - as [Compose Rules](https://mrmans0n.github.io/compose-rules/), que verificam boas práticas de Compose (parâmetro `modifier`, estado, nomes de composables).
@@ -127,6 +133,7 @@ As etapas 0 a 8 foram feitas no repositório anterior; a numeração continua a 
    - **Contraste:** um teste unitário (`ColorContrastTest`) calcula o contraste dos pares de cores usados na tela nos dois modos e falha se algum ficar abaixo da WCAG AA (4,5:1 para texto e 3:1 para elementos gráficos). Assim, uma mudança futura na paleta não piora a legibilidade sem que a CI perceba.
    - **Ícone:** letra "W" dourada dentro de um anel, sobre fundo azul-marinho (no Champions era um "C"; ver decisão 7). É adaptativo e tem versão monocromática (ícones temáticos do Android 13+). Para Android 7 (API 24 e 25), que não tem ícone adaptativo, há uma versão vetorial no lugar dos PNGs por densidade.
 7. **Continuação no Wardex (Etapa 9):** o [desafio-mobile-android](https://github.com/gfreiresantos95/desafio-mobile-android) foi encerrado na versão 1 e arquivado, e o app segue neste repositório com o nome Wardex. Mudou só a identidade do app (pacote `com.gabrielfreire.wardex`, nome, classes `Wardex*`, banco `wardex.db` e ícone com "W"). Os nomes do domínio (`Champion`, `ChampionRepository`, tabela `champions`) foram mantidos, porque descrevem os dados e não o app.
+8. **Cache dos detalhes (Etapa 10):** os detalhes de cada campeão são baixados quando a tela é aberta e guardados no Room como o JSON que veio da API, com a versão do patch. Guardar o JSON evita uma tabela para cada parte (habilidades, skins, dicas) e as migrações que viriam com elas; a conversão para o domínio acontece na leitura, e um JSON que não abre mais é baixado de novo. Os detalhes seguem a versão da lista salva, para as duas telas mostrarem o mesmo patch, e são apagados quando a lista é trocada por um patch novo.
 
 ## Melhorias futuras (fora do roadmap)
 
@@ -140,8 +147,8 @@ As etapas 0 a 8 foram feitas no repositório anterior; a numeração continua a 
 ### Versão 1 (etapas 0 a 9): concluída
 App com a tela principal (carrossel + lista infinita), cache offline e dados em `pt_BR`, na ordem da API. As etapas 0 a 8 foram feitas no desafio-mobile-android, e a etapa 9 trouxe o app para o Wardex.
 
-### Versão 2 (próxima)
-- Tela de detalhe do campeão (lore, habilidades e skins via `champion/{id}.json`), com Navigation Compose
+### Versão 2 (em andamento)
+- ~~Tela de detalhe do campeão (lore, habilidades e skins via `champion/{id}.json`), com Navigation Compose~~ (Etapa 10)
 - Ordenação do carrossel e da lista com base em análises
 - Idioma dos dados atualizado (configurável ou seguindo o idioma do aparelho)
 
