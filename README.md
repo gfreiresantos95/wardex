@@ -68,7 +68,7 @@ Requer o JDK 17 ou superior e o Android SDK com a plataforma 37.
 
 ### Próximos passos
 A versão 1 cumpre todos os requisitos e diferenciais do desafio. As próximas versões estão detalhadas em [docs/PLANEJAMENTO.md](docs/PLANEJAMENTO.md):
-- **Versão 2 (em andamento):** tela de detalhe do campeão (feita no Passo 12), idioma dos dados seguindo o do aparelho e ordenação baseada em análises.
+- **Versão 2 (em andamento):** tela de detalhe do campeão (Passo 12), idioma dos dados seguindo o do aparelho (Passo 13) e ordenação baseada em análises (em análise; ver [docs/PLANEJAMENTO.md](docs/PLANEJAMENTO.md#ordenação-por-popularidade-análise-decisão-pendente)).
 - **Versão 3:** modularização do projeto.
 - **Melhorias futuras:** atualizar AGP, Compose e Kotlin 2.5 juntos, migrar para o detekt 2.0 quando for estável e adicionar testes de screenshot.
 
@@ -195,6 +195,14 @@ Registro de cada etapa do desenvolvimento: o que foi feito, como e por quê. Os 
 - **Reaproveitamento:** os estados de carregamento e erro, as etiquetas de classe e a formatação de títulos saíram da tela principal para `ui/components`, e as duas telas usam os mesmos componentes.
 - **Previews:** a tela tem preview em todos os estados (conteúdo, carregando e erro), também com fonte em 200% e em tablet, e cada componente novo tem preview nos modos claro e escuro.
 - **Testes:** 19 testes novos (rede, repository, migração, ViewModel e interface, incluindo o toque que abre o detalhe), totalizando 58.
+
+### Passo 13: Idioma dos dados
+- **A API aceita idioma?** Sim. O Data Dragon recebe o idioma no caminho da URL (`.../data/pt_BR/champion.json`) e tem 28 traduções, listadas em `cdn/languages.json`. Nomes, títulos, histórias, habilidades, skins e dicas vêm traduzidos; as classes dos campeões vêm sempre em inglês e são traduzidas pelo app. Um código fora da lista responde com erro, então o app só pede códigos da lista.
+- **Seguindo o aparelho:** o app escolhe a tradução mais próxima do idioma do aparelho. Quando o país não tem tradução própria, usa a variante principal do idioma (português de Portugal recebe a do Brasil, inglês do Canadá recebe a dos EUA); espanhol fora da Espanha recebe a da América Latina, e chinês tradicional recebe a de Taiwan. Idiomas sem tradução recebem inglês.
+- **Cache por idioma:** o idioma fica salvo junto com os dados. Se ele muda, a lista é baixada de novo, mesmo sem patch novo, e os detalhes salvos saem para serem baixados no idioma novo. Trocar o idioma com o app aberto já dispara a atualização.
+- **Sem download extra para quem já tinha o app:** a coluna de idioma entrou por uma migração automática (versão 2 → 3) que marca o cache existente como português, o idioma que ele já tinha.
+- **Interface:** os textos do app continuam em português. Traduzir a interface ficou como melhoria futura.
+- **Testes:** 14 testes novos (mapeamento de idiomas, rede, repository, migração e ViewModel), totalizando 72. Um deles confere que todos os idiomas conhecidos pelo Java resultam em um código válido do Data Dragon. Para confirmar que os testes detectam erros, a comparação de idioma do cache foi removida de propósito, e os testes de troca de idioma falharam.
 
 ## Licença
 Distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).
