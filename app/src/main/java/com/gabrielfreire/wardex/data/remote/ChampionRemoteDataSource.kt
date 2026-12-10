@@ -3,6 +3,7 @@ package com.gabrielfreire.wardex.data.remote
 import com.gabrielfreire.wardex.data.remote.dto.ChampionDetailDto
 import com.gabrielfreire.wardex.di.IoDispatcher
 import com.gabrielfreire.wardex.domain.model.Champion
+import com.gabrielfreire.wardex.domain.model.Item
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
@@ -12,7 +13,7 @@ import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * Acesso ao Data Dragon. Toda falha sai como [RemoteError].
+ * Acesso ao Data Dragon (campeões e itens). Toda falha sai como [RemoteError].
  */
 class ChampionRemoteDataSource @Inject constructor(
     private val api: DataDragonApi,
@@ -40,6 +41,11 @@ class ChampionRemoteDataSource @Inject constructor(
     ): ChampionDetailDto = safeCall {
         api.getChampionDetail(version, language, championId).data[championId]
             ?: throw RemoteError.InvalidResponse("Campeão $championId ausente na resposta")
+    }
+
+    /** Itens da loja do Summoner's Rift na [version] e no [language], na ordem da loja. */
+    suspend fun fetchItems(version: String, language: String): List<Item> = safeCall {
+        api.getItems(version, language).toDomain(version)
     }
 
     @Suppress("TooGenericExceptionCaught") // Qualquer falha inesperada vira RemoteError.

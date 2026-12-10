@@ -57,6 +57,16 @@ class ChampionRemoteDataSourceTest {
     }
 
     @Test
+    fun `fetchItems pede o item json da versao e do idioma e devolve o catalogo`() = runTest(dispatcher) {
+        server.enqueue(jsonResponse(fixture("item.json")))
+
+        val items = dataSource.fetchItems("16.24.1", "en_US")
+
+        assertEquals("/cdn/16.24.1/data/en_US/item.json", server.takeRequest().url.encodedPath)
+        assertEquals(11, items.size)
+    }
+
+    @Test
     fun `fetchChampions pede o idioma pt_BR da versao informada`() = runTest(dispatcher) {
         server.enqueue(jsonResponse(fixture("champion.json")))
 

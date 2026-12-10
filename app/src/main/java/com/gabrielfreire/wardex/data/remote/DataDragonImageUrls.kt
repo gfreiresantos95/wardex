@@ -5,7 +5,7 @@ import com.gabrielfreire.wardex.domain.model.ChampionImages
 /**
  * Monta as URLs de imagem do Data Dragon.
  *
- * Ícones de campeão, habilidade e passiva dependem da versão do patch; as artes (splash e loading) não.
+ * Ícones de campeão, habilidade, passiva e item dependem da versão do patch; as artes (splash e loading) não.
  * O sufixo `_N` das artes é o número da skin, e `_0` é a skin padrão.
  */
 object DataDragonImageUrls {
@@ -25,6 +25,9 @@ object DataDragonImageUrls {
 
     fun passive(version: String, imageFile: String): String =
         "${DataDragonConfig.BASE_URL}cdn/$version/img/passive/$imageFile"
+
+    fun item(version: String, imageFile: String): String =
+        "${DataDragonConfig.BASE_URL}cdn/$version/img/item/$imageFile"
 
     fun forChampion(version: String, championId: String, imageFile: String) = ChampionImages(
         icon = icon(version, imageFile),

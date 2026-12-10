@@ -18,6 +18,10 @@
     </plurals>
     <string name="home_section_items">Itens</string>
     <string name="home_section_items_description">Preço, atributos e a receita de cada item.</string>
+    <plurals name="home_section_items_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d itens</item>
+    </plurals>
     <string name="home_section_runes">Runas</string>
     <string name="home_section_runes_description">As cinco árvores de runas e o que cada runa faz.</string>
     <string name="home_section_summoner_spells">Feitiços de invocador</string>
@@ -32,6 +36,32 @@
     <string name="champions_empty">Nenhum campeão encontrado.</string>
     <string name="champions_carousel_page">Destaque %1$d de %2$d</string>
     <string name="champions_difficulty">Dificuldade %1$d de 10</string>
+
+    <!-- Itens -->
+    <string name="items_title">Itens</string>
+    <string name="items_loading">Carregando itens…</string>
+    <string name="items_empty">Nenhum item encontrado.</string>
+    <string name="items_search">Buscar item</string>
+    <string name="items_search_clear">Limpar busca</string>
+    <string name="items_filter_all">Todos</string>
+    <string name="items_no_results">Nenhum item corresponde à busca.</string>
+    <string name="items_price">%1$s de ouro</string>
+    <string name="items_category_starter">Iniciais</string>
+    <string name="items_category_consumable">Consumíveis</string>
+    <string name="items_category_boots">Botas</string>
+    <string name="items_category_basic">Básicos</string>
+    <string name="items_category_epic">Épicos</string>
+    <string name="items_category_legendary">Lendários</string>
+
+    <!-- Detalhe do item -->
+    <string name="item_detail_not_found">Item não encontrado. Ele pode ter saído da loja no patch mais recente.</string>
+    <string name="item_detail_total_price">Custo total</string>
+    <string name="item_detail_combine_price">Combinação</string>
+    <string name="item_detail_sell_price">Venda</string>
+    <string name="item_detail_stats">Atributos</string>
+    <string name="item_detail_effects">Efeitos</string>
+    <string name="item_detail_recipe">Receita</string>
+    <string name="item_detail_builds_into">Melhora para</string>
 
     <!-- Tela de detalhe -->
     <string name="detail_loading">Carregando detalhes…</string>

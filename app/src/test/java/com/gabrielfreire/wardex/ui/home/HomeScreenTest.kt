@@ -61,6 +61,17 @@ class HomeScreenTest {
     }
 
     @Test
+    fun atalhoDeItens_mostraQuantidadeEAbreASecao() {
+        setScreen(HomeUiState(itemCount = 211))
+
+        composeRule.onNodeWithTag(HomeSectionsTestTag).performScrollToKey(HomeSection.ITEMS.name)
+        composeRule.onNodeWithText("211 itens").assertIsDisplayed()
+        composeRule.onNodeWithText("Itens").performClick()
+
+        assertEquals(listOf(HomeSection.ITEMS), clickedSections)
+    }
+
+    @Test
     fun secoesFuturas_aparecemComoEmBreveSemToque() {
         setScreen(HomeUiState())
 

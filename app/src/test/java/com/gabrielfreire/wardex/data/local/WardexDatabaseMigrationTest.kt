@@ -76,6 +76,19 @@ class WardexDatabaseMigrationTest {
         assertEquals("{}", dao.getDetail("Ahri")?.payload)
     }
 
+    @Test
+    fun migracaoDa3_mantemOsCampeoesECriaAsTabelasDeItens() = runTest {
+        createDatabase(version = 3) {
+            execSQL("INSERT INTO cache_info (id, version, language) VALUES (0, '16.24.1', 'en_US')")
+        }
+
+        val database = openCurrentDatabase()
+
+        assertEquals("en_US", database.championDao().getCacheInfo()?.language)
+        assertEquals(0, database.itemDao().count())
+        assertNull(database.itemDao().getDatasetInfo(DatasetInfoEntity.ITEMS))
+    }
+
     /** Cria o banco na [version] com o SQL do schema exportado, como o app daquela versão faria. */
     private fun createDatabase(version: Int, populate: SQLiteDatabase.() -> Unit) {
         val schema = readSchema(version)

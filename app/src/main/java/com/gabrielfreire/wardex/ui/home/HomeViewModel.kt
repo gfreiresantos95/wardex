@@ -3,6 +3,7 @@ package com.gabrielfreire.wardex.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gabrielfreire.wardex.domain.repository.ChampionRepository
+import com.gabrielfreire.wardex.domain.repository.ItemRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -13,18 +14,25 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val repository: ChampionRepository,
+    private val championRepository: ChampionRepository,
+    private val itemRepository: ItemRepository,
 ) : ViewModel() {
 
     /** Idioma do aparelho visto pela tela na última vez; nulo até a primeira composição. */
     private var deviceLanguageTag: String? = null
 
     val uiState: StateFlow<HomeUiState> = combine(
-        repository.observeDataVersion(),
-        repository.observeChampionCount(),
-        repository.observeFirstChampions(1),
-    ) { version, count, first ->
-        HomeUiState(dataVersion = version, championCount = count, featuredChampion = first.firstOrNull())
+        championRepository.observeDataVersion(),
+        championRepository.observeChampionCount(),
+        championRepository.observeFirstChampions(1),
+        itemRepository.observeItems(),
+    ) { version, championCount, firstChampions, items ->
+        HomeUiState(
+            dataVersion = version,
+            championCount = championCount,
+            featuredChampion = firstChampions.firstOrNull(),
+            itemCount = items.size,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), HomeUiState())
 
     init {
@@ -32,11 +40,13 @@ class HomeViewModel @Inject constructor(
     }
 
     /**
-     * Atualiza os dados em segundo plano, para a tela de campeões já abrir com o patch novo. O resultado é
-     * ignorado aqui: sem cache, quem mostra o erro é a tela de campeões, que tenta de novo ao abrir.
+     * Atualiza campeões e itens em segundo plano, para as seções já abrirem com o patch novo e funcionarem
+     * offline depois. O resultado é ignorado aqui: sem cache, quem mostra o erro é a tela da seção, que tenta
+     * de novo ao abrir.
      */
     private fun refresh() {
-        viewModelScope.launch { repository.refresh() }
+        viewModelScope.launch { championRepository.refresh() }
+        viewModelScope.launch { itemRepository.refresh() }
     }
 
     /** Igual à tela de campeões: trocar o idioma do aparelho com o app aberto baixa os dados no idioma novo. */

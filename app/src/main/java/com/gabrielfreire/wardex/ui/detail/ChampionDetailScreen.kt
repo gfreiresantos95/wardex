@@ -1,15 +1,11 @@
 package com.gabrielfreire.wardex.ui.detail
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
@@ -25,8 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
@@ -37,10 +31,14 @@ import com.gabrielfreire.wardex.R
 import com.gabrielfreire.wardex.domain.model.ChampionDetail
 import com.gabrielfreire.wardex.domain.model.FailureReason
 import com.gabrielfreire.wardex.ui.components.BackNavigationIcon
+import com.gabrielfreire.wardex.ui.components.BulletList
 import com.gabrielfreire.wardex.ui.components.FullScreenLoading
 import com.gabrielfreire.wardex.ui.components.FullScreenMessage
 import com.gabrielfreire.wardex.ui.components.TagLabel
+import com.gabrielfreire.wardex.ui.components.constrainedItem
 import com.gabrielfreire.wardex.ui.components.fullScreenMessage
+import com.gabrielfreire.wardex.ui.components.section
+import com.gabrielfreire.wardex.ui.components.sectionTitle
 import com.gabrielfreire.wardex.ui.components.tagLabel
 import com.gabrielfreire.wardex.ui.detail.components.AbilityItem
 import com.gabrielfreire.wardex.ui.detail.components.DetailHeader
@@ -49,9 +47,6 @@ import com.gabrielfreire.wardex.ui.detail.components.SkinCard
 import com.gabrielfreire.wardex.ui.preview.PreviewData
 import com.gabrielfreire.wardex.ui.preview.PreviewScreens
 import com.gabrielfreire.wardex.ui.preview.WardexPreview
-
-/** Largura máxima do conteúdo: em tablets o texto não se estende pela tela toda. */
-private val ContentMaxWidth = 840.dp
 
 const val ChampionDetailListTestTag = "champion_detail_list"
 
@@ -176,38 +171,6 @@ private fun TagsRow(
     }
 }
 
-/** Item com a largura limitada a [ContentMaxWidth]. */
-private fun LazyListScope.constrainedItem(key: String, content: @Composable () -> Unit) {
-    item(key = key) {
-        Column(
-            modifier = Modifier
-                .widthIn(max = ContentMaxWidth)
-                .fillMaxWidth(),
-        ) { content() }
-    }
-}
-
-private fun LazyListScope.sectionTitle(key: String, title: @Composable () -> String) {
-    constrainedItem(key) {
-        Text(
-            text = title(),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier
-                .padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp)
-                .semantics { heading() },
-        )
-    }
-}
-
-private fun LazyListScope.section(
-    key: String,
-    title: @Composable () -> String,
-    content: @Composable () -> Unit,
-) {
-    sectionTitle("${key}_title", title)
-    constrainedItem(key, content)
-}
-
 /** Lista de dicas com marcadores. Não aparece se a API não trouxer dicas. */
 private fun LazyListScope.tips(
     key: String,
@@ -216,17 +179,7 @@ private fun LazyListScope.tips(
 ) {
     if (tips.isEmpty()) return
     section(key, title) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(horizontal = 16.dp),
-        ) {
-            tips.forEach { tip ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("•", style = MaterialTheme.typography.bodyMedium)
-                    Text(tip, style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        }
+        BulletList(tips, Modifier.padding(horizontal = 16.dp))
     }
 }
 

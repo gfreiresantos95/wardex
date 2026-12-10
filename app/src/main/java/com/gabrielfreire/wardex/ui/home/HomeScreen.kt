@@ -113,6 +113,9 @@ private fun HomeSection.supportingText(uiState: HomeUiState): String? = when (th
     HomeSection.CHAMPIONS -> uiState.championCount.takeIf { it > 0 }?.let { count ->
         pluralStringResource(R.plurals.home_section_champions_count, count, count)
     }
+    HomeSection.ITEMS -> uiState.itemCount.takeIf { it > 0 }?.let { count ->
+        pluralStringResource(R.plurals.home_section_items_count, count, count)
+    }
     else -> null
 }
 
@@ -128,7 +131,12 @@ private fun LazyGridScope.fullWidthItem(key: String, content: @Composable () -> 
 /** Com dados salvos e na primeira abertura, ainda sem cache. */
 private class HomeUiStatePreviewProvider : PreviewParameterProvider<HomeUiState> {
     override val values = sequenceOf(
-        HomeUiState(dataVersion = "16.24.1", championCount = 172, featuredChampion = PreviewData.champions.first()),
+        HomeUiState(
+            dataVersion = "16.24.1",
+            championCount = 172,
+            featuredChampion = PreviewData.champions.first(),
+            itemCount = 211,
+        ),
         HomeUiState(),
     )
 }
