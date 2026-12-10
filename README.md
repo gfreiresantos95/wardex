@@ -61,13 +61,14 @@ Requer o JDK 17 ou superior e o Android SDK com a plataforma 37.
 | Injeção de dependência | Hilt 2.61 |
 | Rede | Retrofit 3.0.0, OkHttp 5.5.1, kotlinx.serialization 1.13.0 |
 | Cache e paginação | Room 2.8.5, Paging 3.5.3 |
+| Navegação | Navigation Compose 2.10.2 |
 | Imagens | Coil 3.7.0 |
 | Testes | JUnit 4, MockK 1.14.13, Turbine 1.2.1, MockWebServer, Robolectric 4.18.1, Compose UI Test |
 | Qualidade | Android Lint, detekt 1.23.8 com ktlint (formatting) e Compose Rules 0.4.28, GitHub Actions |
 
 ### Próximos passos
 A versão 1 cumpre todos os requisitos e diferenciais do desafio. As próximas versões estão detalhadas em [docs/PLANEJAMENTO.md](docs/PLANEJAMENTO.md):
-- **Versão 2:** tela de detalhe do campeão (lore, habilidades e skins), ordenação baseada em análises e idioma dos dados configurável.
+- **Versão 2 (em andamento):** tela de detalhe do campeão (feita no Passo 12), idioma dos dados seguindo o do aparelho e ordenação baseada em análises.
 - **Versão 3:** modularização do projeto.
 - **Melhorias futuras:** atualizar AGP, Compose e Kotlin 2.5 juntos, migrar para o detekt 2.0 quando for estável e adicionar testes de screenshot.
 
@@ -184,6 +185,16 @@ Registro de cada etapa do desenvolvimento: o que foi feito, como e por quê. Os 
 - **Dependabot de volta:** num projeto ativo, os PRs de atualização voltam a fazer sentido. A configuração é a mesma do Passo 9.
 - **Verificação:** `./gradlew check assembleDebug` passa com os mesmos 39 testes, o Android Lint e o detekt.
 - **Configuração do repositório:** a mesma do Passo 9: `develop` como branch padrão e protegida (só por PR, com a CI passando, sem force push nem exclusão), branches apagadas depois do merge, alertas e correções de segurança do Dependabot ligados e Wiki, Projects e Issues desligados.
+
+### Passo 12: Tela de detalhe
+- **Abrir o detalhe:** tocar em um campeão do carrossel ou da lista abre a tela dele. A navegação usa o Navigation Compose com rotas tipadas, então o id do campeão viaja entre as telas com o tipo conferido na compilação.
+- **O que a tela mostra:** a arte do campeão com nome e título, as classes e o recurso (mana, energia etc.), barras de ataque, defesa, magia e dificuldade, a história completa, a passiva e as quatro habilidades (com ícone, tecla, recarga e custo), as skins com a arte da tela de carregamento e dicas para jogar com e contra o campeão.
+- **Dados:** vêm do `champion/{id}.json` do Data Dragon. As descrições da API trazem marcações do jogo (`<br>`, `<magicDamage>`), que viram texto comum. Das skins, ficam só as que têm arte própria: as variações de cor (cromas) e de forma não têm imagem e foram descartadas (na Ahri, 82 de 105 entradas).
+- **Offline:** o detalhe é salvo no banco na primeira vez que é aberto e depois abre sem internet. Ele segue o mesmo patch da lista e é baixado de novo quando sai um patch novo. Sem detalhe salvo e sem conexão, a tela explica o motivo e oferece "tentar novamente".
+- **Migração do banco:** a tabela nova entrou por uma migração automática do Room (versão 1 → 2), para quem já tinha o app instalado não perder o cache. Um teste cria o banco da versão 1 a partir do schema exportado e o abre na versão 2. Para confirmar que ele detecta erros, a migração foi removida de propósito, e o teste falhou.
+- **Reaproveitamento:** os estados de carregamento e erro, as etiquetas de classe e a formatação de títulos saíram da tela principal para `ui/components`, e as duas telas usam os mesmos componentes.
+- **Previews:** a tela tem preview em todos os estados (conteúdo, carregando e erro), também com fonte em 200% e em tablet, e cada componente novo tem preview nos modos claro e escuro.
+- **Testes:** 19 testes novos (rede, repository, migração, ViewModel e interface, incluindo o toque que abre o detalhe), totalizando 58.
 
 ## Licença
 Distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).
