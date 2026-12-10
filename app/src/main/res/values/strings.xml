@@ -35,6 +35,8 @@
     <string name="champions_loading">Carregando campeões…</string>
     <string name="champions_empty">Nenhum campeão encontrado.</string>
     <string name="champions_carousel_page">Destaque %1$d de %2$d</string>
+    <string name="champions_search">Buscar campeão</string>
+    <string name="champions_no_results">Nenhum campeão corresponde à busca.</string>
     <string name="champions_difficulty">Dificuldade %1$d de 10</string>
 
     <!-- Itens -->
@@ -42,8 +44,8 @@
     <string name="items_loading">Carregando itens…</string>
     <string name="items_empty">Nenhum item encontrado.</string>
     <string name="items_search">Buscar item</string>
-    <string name="items_search_clear">Limpar busca</string>
-    <string name="items_filter_all">Todos</string>
+    <string name="search_clear">Limpar busca</string>
+    <string name="filter_all">Todos</string>
     <string name="items_no_results">Nenhum item corresponde à busca.</string>
     <string name="items_price">%1$s de ouro</string>
     <string name="items_category_starter">Iniciais</string>

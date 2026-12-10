@@ -121,6 +121,7 @@ private fun HomeSection.supportingText(uiState: HomeUiState): String? = when (th
 
 private fun HomeSection.imageUrl(uiState: HomeUiState): String? = when (this) {
     HomeSection.CHAMPIONS -> uiState.featuredChampion?.images?.splash
+    HomeSection.ITEMS -> uiState.featuredItem?.icon
     else -> null
 }
 
@@ -136,6 +137,7 @@ private class HomeUiStatePreviewProvider : PreviewParameterProvider<HomeUiState>
             championCount = 172,
             featuredChampion = PreviewData.champions.first(),
             itemCount = 211,
+            featuredItem = PreviewData.items.first(),
         ),
         HomeUiState(),
     )

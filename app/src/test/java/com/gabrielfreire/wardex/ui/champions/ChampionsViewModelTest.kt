@@ -88,6 +88,52 @@ class ChampionsViewModelTest {
     }
 
     @Test
+    fun `sem busca nem filtro nao ha resultados de busca`() = runTest {
+        repository.cache.value = champions(10)
+
+        createViewModel().uiState.test {
+            assertEquals(null, (awaitItem() as ChampionsUiState.Content).searchResults)
+        }
+    }
+
+    @Test
+    fun `busca e filtro por classe mostram so os campeoes que atendem aos dois`() = runTest {
+        repository.cache.value = listOf(
+            champion("Ahri", tags = listOf("Mage", "Assassin")),
+            champion("Akali", tags = listOf("Assassin")),
+            champion("Annie", tags = listOf("Mage")),
+            champion("Zed", tags = listOf("Assassin")),
+        )
+        val viewModel = createViewModel()
+
+        viewModel.uiState.test {
+            awaitItem()
+            viewModel.onQueryChange("A")
+            viewModel.onClassSelect("Assassin")
+
+            val content = expectMostRecentItem() as ChampionsUiState.Content
+            assertEquals("A", content.query)
+            assertEquals("Assassin", content.selectedClass)
+            assertEquals(listOf("Ahri", "Akali"), content.searchResults?.map { it.id })
+        }
+    }
+
+    @Test
+    fun `limpar a busca e o filtro volta ao carrossel e a lista`() = runTest {
+        repository.cache.value = champions(10)
+        val viewModel = createViewModel()
+        viewModel.onQueryChange("Champion1")
+        viewModel.onClassSelect("Fighter")
+
+        viewModel.onQueryChange("")
+        viewModel.onClassSelect(null)
+
+        viewModel.uiState.test {
+            assertEquals(null, (awaitItem() as ChampionsUiState.Content).searchResults)
+        }
+    }
+
+    @Test
     fun `download sem campeoes mostra Empty`() = runTest {
         repository.nextRefreshResult = RefreshResult.Updated
 

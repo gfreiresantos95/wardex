@@ -43,6 +43,9 @@ class DefaultChampionRepository @Inject constructor(
 
     override fun observeDataVersion(): Flow<String?> = dao.observeCacheInfo().map { it?.version }
 
+    override fun observeChampions(): Flow<List<Champion>> =
+        dao.observeAll().map { entities -> entities.map { it.toDomain() } }
+
     override fun observeFirstChampions(count: Int): Flow<List<Champion>> =
         dao.observeFirst(count).map { entities -> entities.map { it.toDomain() } }
 
@@ -78,7 +81,7 @@ class DefaultChampionRepository @Inject constructor(
     }
 
     override fun observeChampionDetail(championId: String): Flow<ChampionDetail?> =
-        dao.observeDetail(championId).map { it?.toDomainOrNull() }
+        dao.observeDetail(championId).map { it?.toDomainOrNull(json) }
 
     override suspend fun refreshChampionDetail(championId: String): RefreshResult = try {
         // Os detalhes seguem a versão e o idioma da lista salva, para a tela de detalhe combinar com a lista.
@@ -86,7 +89,7 @@ class DefaultChampionRepository @Inject constructor(
         val version = cacheInfo?.version ?: remote.fetchLatestVersion()
         val language = cacheInfo?.language ?: languageProvider.current()
         val saved = dao.getDetail(championId)
-        if (saved?.version == version && saved.toDomainOrNull() != null) {
+        if (saved?.version == version && saved.toDomainOrNull(json) != null) {
             RefreshResult.UpToDate
         } else {
             val detail = remote.fetchChampionDetail(version, language, championId)
@@ -103,15 +106,15 @@ class DefaultChampionRepository @Inject constructor(
         RefreshResult.Failed(e.toFailureReason())
     }
 
-    /** Um JSON salvo que não abre mais (ex.: o DTO mudou) conta como ausente e é baixado de novo. */
-    private fun ChampionDetailEntity.toDomainOrNull(): ChampionDetail? = try {
-        json.decodeFromString(ChampionDetailDto.serializer(), payload).toDomain(version)
-    } catch (_: SerializationException) {
-        null
-    }
-
     private suspend fun isCacheUpToDate(latestVersion: String, language: String): Boolean {
         val info = dao.getCacheInfo()
         return info?.version == latestVersion && info.language == language && dao.count() > 0
     }
+}
+
+/** Um JSON salvo que não abre mais (ex.: o DTO mudou) conta como ausente e é baixado de novo. */
+private fun ChampionDetailEntity.toDomainOrNull(json: Json): ChampionDetail? = try {
+    json.decodeFromString(ChampionDetailDto.serializer(), payload).toDomain(version)
+} catch (_: SerializationException) {
+    null
 }

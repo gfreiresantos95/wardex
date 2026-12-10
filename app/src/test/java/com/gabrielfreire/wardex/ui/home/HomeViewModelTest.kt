@@ -46,6 +46,15 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `o atalho de itens usa o primeiro item da API, o de menor id`() = runTest {
+        itemRepository.cache.value = listOf(item("3031"), item("1001"), item("2003"))
+
+        createViewModel().uiState.test {
+            assertEquals("1001", expectMostRecentItem().featuredItem?.id)
+        }
+    }
+
+    @Test
     fun `sem cache e com falha continua mostrando os atalhos sem erro`() = runTest {
         repository.nextRefreshResult = RefreshResult.Failed(FailureReason.NO_CONNECTION)
 

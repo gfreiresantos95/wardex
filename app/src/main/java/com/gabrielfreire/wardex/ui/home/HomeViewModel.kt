@@ -2,6 +2,7 @@ package com.gabrielfreire.wardex.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.gabrielfreire.wardex.domain.model.Item
 import com.gabrielfreire.wardex.domain.repository.ChampionRepository
 import com.gabrielfreire.wardex.domain.repository.ItemRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -32,6 +33,7 @@ class HomeViewModel @Inject constructor(
             championCount = championCount,
             featuredChampion = firstChampions.firstOrNull(),
             itemCount = items.size,
+            featuredItem = items.firstInApiOrder(),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), HomeUiState())
 
@@ -55,6 +57,12 @@ class HomeViewModel @Inject constructor(
         deviceLanguageTag = languageTag
         if (previous != null && previous != languageTag) refresh()
     }
+
+    /**
+     * O primeiro item da resposta da API, como o campeão do outro atalho. O catálogo salvo está na ordem da
+     * loja, e o `item.json` vem ordenado pelo id numérico.
+     */
+    private fun List<Item>.firstInApiOrder(): Item? = minByOrNull { it.id.toIntOrNull() ?: Int.MAX_VALUE }
 
     private companion object {
         /** Mantém os fluxos ativos durante mudanças de configuração, como girar a tela. */

@@ -29,6 +29,8 @@ class FakeChampionRepository : ChampionRepository {
 
     override fun observeChampionCount(): Flow<Int> = cache.map { it.size }
 
+    override fun observeChampions(): Flow<List<Champion>> = cache
+
     override fun observeDataVersion(): Flow<String?> = dataVersion
 
     override fun observeFirstChampions(count: Int): Flow<List<Champion>> = cache.map { it.take(count) }
