@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Room
 import com.gabrielfreire.wardex.data.local.ChampionDao
 import com.gabrielfreire.wardex.data.local.WardexDatabase
+import com.gabrielfreire.wardex.data.remote.DataLanguageProvider
+import com.gabrielfreire.wardex.data.remote.DeviceDataLanguageProvider
 import com.gabrielfreire.wardex.data.repository.DefaultChampionRepository
 import com.gabrielfreire.wardex.domain.repository.ChampionRepository
 import dagger.Binds
@@ -31,4 +33,7 @@ object DatabaseModule {
 interface RepositoryModule {
     @Binds
     fun bindChampionRepository(impl: DefaultChampionRepository): ChampionRepository
+
+    @Binds
+    fun bindDataLanguageProvider(impl: DeviceDataLanguageProvider): DataLanguageProvider
 }

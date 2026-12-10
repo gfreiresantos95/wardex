@@ -10,12 +10,16 @@ import androidx.room.TypeConverters
  * versão ficam em `app/schemas/` e são usados pelas migrações automáticas e pelos testes.
  *
  * - 1 → 2: tabela `champion_details` (tela de detalhe).
+ * - 2 → 3: coluna `language` em `cache_info` (idioma dos dados segue o do aparelho).
  */
 @Database(
     entities = [ChampionEntity::class, CacheInfoEntity::class, ChampionDetailEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3),
+    ],
 )
 @TypeConverters(Converters::class)
 abstract class WardexDatabase : RoomDatabase() {

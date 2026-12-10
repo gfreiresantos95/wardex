@@ -1,5 +1,6 @@
 package com.gabrielfreire.wardex.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -33,6 +34,12 @@ data class CacheInfoEntity(
     @PrimaryKey val id: Int = SINGLE_ROW_ID,
     /** Versão do patch dos dados salvos. */
     val version: String,
+    /**
+     * Idioma dos dados salvos (código do Data Dragon). Até a versão 2 do banco era sempre pt_BR,
+     * valor que a migração dá aos caches existentes.
+     */
+    @ColumnInfo(defaultValue = "pt_BR")
+    val language: String,
 ) {
     companion object {
         const val SINGLE_ROW_ID = 0

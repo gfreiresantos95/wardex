@@ -33,6 +33,9 @@ class HomeViewModel @Inject constructor(
 
     private val refreshStatus = MutableStateFlow(RefreshStatus())
 
+    /** Idioma do aparelho visto pela tela na última vez; nulo até a primeira composição. */
+    private var deviceLanguageTag: String? = null
+
     /** Lista abaixo do carrossel, já sem os campeões do carrossel. */
     val champions: Flow<PagingData<Champion>> = feed.list.cachedIn(viewModelScope)
 
@@ -61,6 +64,17 @@ class HomeViewModel @Inject constructor(
             val result = repository.refresh()
             refreshStatus.value = RefreshStatus(error = (result as? RefreshResult.Failed)?.reason)
         }
+    }
+
+    /**
+     * A tela informa o idioma do aparelho a cada composição. Trocar o idioma com o app aberto recria a tela
+     * mas não este ViewModel, então é aqui que a mudança dispara uma atualização, que baixa os dados no
+     * idioma novo. A primeira chamada só registra o idioma: a atualização da abertura já está no `init`.
+     */
+    fun onDeviceLanguageChange(languageTag: String) {
+        val previous = deviceLanguageTag
+        deviceLanguageTag = languageTag
+        if (previous != null && previous != languageTag) refresh()
     }
 
     /** A UI já avisou o usuário sobre a falha da atualização (ex.: a snackbar foi fechada). */

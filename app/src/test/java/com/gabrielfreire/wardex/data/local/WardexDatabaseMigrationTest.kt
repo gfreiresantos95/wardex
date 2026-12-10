@@ -46,7 +46,7 @@ class WardexDatabaseMigrationTest {
     }
 
     @Test
-    fun migracao1Para2_mantemOsCampeoesECriaATabelaDeDetalhes() = runTest {
+    fun migracaoDa1_mantemOsCampeoesECriaATabelaDeDetalhes() = runTest {
         createDatabase(version = 1) {
             execSQL(
                 "INSERT INTO champions (id, position, `key`, name, title, blurb, tags, difficulty, iconUrl, " +
@@ -60,6 +60,20 @@ class WardexDatabaseMigrationTest {
         assertEquals(listOf("Ahri"), dao.getAll().map { it.id })
         assertEquals("16.24.1", dao.getCacheInfo()?.version)
         assertNull(dao.getDetail("Ahri"))
+    }
+
+    @Test
+    fun migracaoDa2_marcaOCacheExistenteComoPortugues() = runTest {
+        createDatabase(version = 2) {
+            execSQL("INSERT INTO cache_info (id, version) VALUES (0, '16.24.1')")
+            execSQL("INSERT INTO champion_details (id, version, payload) VALUES ('Ahri', '16.24.1', '{}')")
+        }
+
+        val dao = openCurrentDatabase().championDao()
+
+        // Até a versão 2 os dados eram sempre pt_BR, então o cache continua válido para aparelhos em português.
+        assertEquals("pt_BR", dao.getCacheInfo()?.language)
+        assertEquals("{}", dao.getDetail("Ahri")?.payload)
     }
 
     /** Cria o banco na [version] com o SQL do schema exportado, como o app daquela versão faria. */

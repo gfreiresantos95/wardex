@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -70,6 +71,8 @@ fun HomeRoute(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val languageTag = LocalConfiguration.current.locales[0].toLanguageTag()
+    LaunchedEffect(languageTag) { viewModel.onDeviceLanguageChange(languageTag) }
     HomeScreen(
         uiState = uiState,
         champions = viewModel.champions.collectAsLazyPagingItems(),

@@ -32,7 +32,11 @@ class GetChampionsFeedUseCaseTest {
     fun setUp() {
         database = inMemoryDatabase()
         dao = database.championDao()
-        val repository = DefaultChampionRepository(mockk<ChampionRemoteDataSource>(), dao, NetworkModule.provideJson())
+        val repository = DefaultChampionRepository(
+            mockk<ChampionRemoteDataSource>(),
+            dao,
+            NetworkModule.provideJson()
+        ) { "pt_BR" }
         getChampionsFeed = GetChampionsFeedUseCase(repository)
     }
 
@@ -43,7 +47,7 @@ class GetChampionsFeedUseCaseTest {
 
     private suspend fun saveChampions(count: Int): List<String> {
         val ids = (0 until count).map { "Champion%03d".format(it) }
-        dao.replaceAll("16.24.1", ids.mapIndexed { index, id -> champion(id).toEntity(index) })
+        dao.replaceAll("16.24.1", "pt_BR", ids.mapIndexed { index, id -> champion(id).toEntity(index) })
         return ids
     }
 
@@ -99,7 +103,7 @@ class GetChampionsFeedUseCaseTest {
         getChampionsFeed().carousel.test {
             assertEquals("Champion000", awaitItem().first().id)
 
-            dao.replaceAll("16.25.1", listOf(champion("Zed").toEntity(0)))
+            dao.replaceAll("16.25.1", "pt_BR", listOf(champion("Zed").toEntity(0)))
 
             assertEquals(listOf("Zed"), awaitItem().map { it.id })
         }

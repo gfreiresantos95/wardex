@@ -24,17 +24,21 @@ class ChampionRemoteDataSource @Inject constructor(
             ?: throw RemoteError.InvalidResponse("Lista de versões vazia")
     }
 
-    /** Todos os campeões da [version], na ordem da API. */
-    suspend fun fetchChampions(version: String): List<Champion> = safeCall {
-        api.getChampions(version, DataDragonConfig.LANGUAGE).toDomain()
+    /** Todos os campeões da [version] no [language] (código do Data Dragon), na ordem da API. */
+    suspend fun fetchChampions(version: String, language: String): List<Champion> = safeCall {
+        api.getChampions(version, language).toDomain()
     }
 
     /**
-     * Detalhes do campeão [championId] na [version]. Devolve o DTO, e não o modelo de domínio,
+     * Detalhes do campeão [championId] na [version] e no [language]. Devolve o DTO, e não o modelo de domínio,
      * porque o repository o guarda como veio da API e só converte na leitura.
      */
-    suspend fun fetchChampionDetail(version: String, championId: String): ChampionDetailDto = safeCall {
-        api.getChampionDetail(version, DataDragonConfig.LANGUAGE, championId).data[championId]
+    suspend fun fetchChampionDetail(
+        version: String,
+        language: String,
+        championId: String,
+    ): ChampionDetailDto = safeCall {
+        api.getChampionDetail(version, language, championId).data[championId]
             ?: throw RemoteError.InvalidResponse("Campeão $championId ausente na resposta")
     }
 

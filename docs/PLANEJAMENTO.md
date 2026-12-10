@@ -107,6 +107,13 @@ Data Dragon (CDN da Riot) ──► Retrofit/serialização ──► Repository
 
 As etapas 0 a 8 foram feitas no repositório anterior; a numeração continua a partir delas.
 
+### Etapa 11: idioma dos dados ✅
+- [x] Confirmar na API: o idioma é um trecho do caminho, com 28 códigos listados em `cdn/languages.json`
+- [x] Escolher o código do Data Dragon mais próximo do idioma do aparelho, com inglês como alternativa
+- [x] Guardar o idioma junto com o cache (migração automática 2 → 3) e baixar de novo quando ele mudar
+- [x] Atualizar os dados quando o idioma do aparelho muda com o app aberto
+- [x] Testes do mapeamento de idiomas, rede, repository, migração e ViewModel
+
 ### Etapa 10: tela de detalhe ✅
 - [x] Endpoint `champion/{id}.json`, DTOs e mapper para o modelo `ChampionDetail` (história, atributos, passiva e habilidades, skins e dicas)
 - [x] Cache dos detalhes no Room (tabela `champion_details`, migração automática 1 → 2) com teste de migração
@@ -116,8 +123,8 @@ As etapas 0 a 8 foram feitas no repositório anterior; a numeração continua a 
 
 ## Decisões
 
-1. **Ordenação e critério do carrossel:** na versão 1, os campeões aparecem na ordem em que vêm da API. Na versão 2, a ordenação será alterada com base em análises.
-2. **Idioma dos dados:** na versão 1, `pt_BR` fixo. Na versão 2, essa funcionalidade será atualizada.
+1. **Ordenação e critério do carrossel:** na versão 1, os campeões aparecem na ordem em que vêm da API. Na versão 2, a ordenação será alterada com base em análises (ver [Ordenação por popularidade](#ordenação-por-popularidade-análise-decisão-pendente)).
+2. **Idioma dos dados:** na versão 1, `pt_BR` fixo. Na versão 2 (Etapa 11), os dados seguem o idioma do aparelho; ver decisão 9.
 3. **Tela de detalhe:** feita na versão 2 (Etapa 10; ver decisão 8).
 4. **Lint: detekt.** Além do Android Lint, que já vem com o AGP e cobre problemas específicos do Android, o projeto usa o detekt com:
    - o rule set `detekt-formatting`, que roda as regras do ktlint e garante um estilo de formatação único;
@@ -134,6 +141,28 @@ As etapas 0 a 8 foram feitas no repositório anterior; a numeração continua a 
    - **Ícone:** letra "W" dourada dentro de um anel, sobre fundo azul-marinho (no Champions era um "C"; ver decisão 7). É adaptativo e tem versão monocromática (ícones temáticos do Android 13+). Para Android 7 (API 24 e 25), que não tem ícone adaptativo, há uma versão vetorial no lugar dos PNGs por densidade.
 7. **Continuação no Wardex (Etapa 9):** o [desafio-mobile-android](https://github.com/gfreiresantos95/desafio-mobile-android) foi encerrado na versão 1 e arquivado, e o app segue neste repositório com o nome Wardex. Mudou só a identidade do app (pacote `com.gabrielfreire.wardex`, nome, classes `Wardex*`, banco `wardex.db` e ícone com "W"). Os nomes do domínio (`Champion`, `ChampionRepository`, tabela `champions`) foram mantidos, porque descrevem os dados e não o app.
 8. **Cache dos detalhes (Etapa 10):** os detalhes de cada campeão são baixados quando a tela é aberta e guardados no Room como o JSON que veio da API, com a versão do patch. Guardar o JSON evita uma tabela para cada parte (habilidades, skins, dicas) e as migrações que viriam com elas; a conversão para o domínio acontece na leitura, e um JSON que não abre mais é baixado de novo. Os detalhes seguem a versão da lista salva, para as duas telas mostrarem o mesmo patch, e são apagados quando a lista é trocada por um patch novo.
+9. **Idioma dos dados (Etapa 11):** os dados seguem o idioma do aparelho, sem configuração no app. O Data Dragon recebe o idioma no caminho da URL e tem 28 traduções; o app escolhe a mais próxima: o código exato (ex.: `en_GB`), senão a variante padrão do idioma (`pt-PT` → `pt_BR`, `en-CA` → `en_US`), com espanhol fora da Espanha em `es_MX` e chinês tradicional em `zh_TW`. Idiomas sem tradução usam `en_US`, a língua original dos dados. O idioma fica salvo com o cache: os caches da versão anterior do banco são marcados como `pt_BR` na migração, então quem usa o aparelho em português não baixa nada de novo. Os detalhes seguem o idioma da lista e são apagados quando ela é trocada. A interface do app continua em português; traduzi-la é uma melhoria futura.
+
+## Ordenação por popularidade (análise, decisão pendente)
+
+**Pergunta:** a API permite saber quais campeões são os mais usados, para ordenar o carrossel e a lista?
+
+**Data Dragon:** não. Ele só tem dados estáticos do jogo. Nenhum campo mede uso: a ordem de `champion.json` é alfabética pelo id, o `key` é um número interno e o `info` traz notas fixas de ataque, defesa, magia e dificuldade.
+
+**API da Riot (exige chave):** também não há um endpoint com taxa de escolha, vitória ou banimento agregada. O que existe são dados por jogador e por partida:
+- `match-v5`: os detalhes de cada partida trazem o campeão de cada participante e se ele venceu; somando muitas partidas, dá para calcular a taxa de escolha (e a de vitória).
+- `league-v4`: lista os jogadores de cada fila e divisão (ex.: Challenger), que servem de ponto de partida para buscar as partidas.
+- `champion-mastery-v4`: pontos de maestria de um jogador em cada campeão (mede o uso de um jogador, não do jogo todo).
+- `champion-v3`: só a rotação semanal de campeões gratuitos.
+
+**Restrições da Riot:** a chave não pode ir dentro do app ("Your API key may not be included in your code, especially if you plan on distributing a binary"). A chave de desenvolvimento expira a cada 24 horas, a pessoal (20 requisições/s e 100 a cada 2 min) não pode ser usada em produto público, e a de produção exige aprovação com um protótipo. Sites de estatística (op.gg, u.gg, lolalytics) não têm API pública, e copiar os dados deles fere os termos de uso.
+
+**Opções:**
+1. **Taxa de escolha calculada por um job próprio (recomendada):** um workflow agendado no GitHub Actions, com a chave guardada nos secrets, busca partidas ranqueadas recentes (via `league-v4` + `match-v5`), conta quantas vezes cada campeão foi escolhido e publica um JSON pequeno (ex.: no GitHub Pages) com o ranking por patch. O app baixa esse JSON junto com os dados e o guarda no Room. Mede uso real e mantém a chave fora do app; exige uma chave pessoal (enquanto o app não for público) ou de produção, e uma amostra razoável (alguns milhares de partidas) dentro do limite de requisições.
+2. **Maestria agregada:** somar a maestria dos melhores jogadores por campeão. Mais barato, mas mede tempo acumulado de jogo, não o uso atual.
+3. **Indicadores sem chave:** usar algo que já vem no Data Dragon, como o número de skins (a Riot lança mais skins para campeões populares) ou a rotação gratuita. Funciona hoje, mas é uma aproximação, e não uma medida de uso.
+
+A escolha depende de criar a chave na Riot e de onde o job vai rodar. Até lá, a ordem continua a da API.
 
 ## Melhorias futuras (fora do roadmap)
 
@@ -141,6 +170,7 @@ As etapas 0 a 8 foram feitas no repositório anterior; a numeração continua a 
 - Migrar para o detekt 2.0 e as Compose Rules 0.6+ quando o detekt 2.0 for estável
 - Testes de screenshot (por exemplo, Roborazzi) para detectar mudanças visuais nos modos claro e escuro
 - Fonte própria nos títulos, para aproximar ainda mais a identidade do jogo
+- Traduzir a interface do app (hoje só em português) para os idiomas em que os dados já chegam
 
 ## Roadmap
 
@@ -150,7 +180,7 @@ App com a tela principal (carrossel + lista infinita), cache offline e dados em 
 ### Versão 2 (em andamento)
 - ~~Tela de detalhe do campeão (lore, habilidades e skins via `champion/{id}.json`), com Navigation Compose~~ (Etapa 10)
 - Ordenação do carrossel e da lista com base em análises
-- Idioma dos dados atualizado (configurável ou seguindo o idioma do aparelho)
+- ~~Idioma dos dados seguindo o idioma do aparelho~~ (Etapa 11)
 
 ### Versão 3
 - Modularização do projeto (por camada e/ou por feature)

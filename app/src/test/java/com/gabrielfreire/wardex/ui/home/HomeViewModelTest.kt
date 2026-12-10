@@ -108,4 +108,24 @@ class HomeViewModelTest {
 
         assertEquals(2, repository.refreshCalls)
     }
+
+    @Test
+    fun `primeiro idioma informado pela tela nao atualiza de novo`() {
+        val viewModel = createViewModel()
+
+        viewModel.onDeviceLanguageChange("pt-BR")
+        viewModel.onDeviceLanguageChange("pt-BR")
+
+        assertEquals(1, repository.refreshCalls)
+    }
+
+    @Test
+    fun `troca de idioma do aparelho atualiza os dados`() {
+        val viewModel = createViewModel()
+        viewModel.onDeviceLanguageChange("pt-BR")
+
+        viewModel.onDeviceLanguageChange("en-US")
+
+        assertEquals(2, repository.refreshCalls)
+    }
 }
