@@ -1,12 +1,13 @@
 # Análise: dados da Riot para enriquecer o Wardex
 
-Levantamento do que a Riot oferece no [Developer Portal](https://developer.riotgames.com/docs/lol) e do que pode virar funcionalidade para ajudar um jogador a reunir informações. Feito em dezembro de 2026, com o Data Dragon na versão 16.24.1.
+Levantamento do que a Riot oferece no [Developer Portal](https://developer.riotgames.com/docs/lol), do que os concorrentes diretos já fazem e do que pode virar funcionalidade para ajudar um jogador a reunir informações. Feito em dezembro de 2026, com o Data Dragon na versão 16.24.1.
 
 **Fontes:**
 - a página [docs/lol](https://developer.riotgames.com/docs/lol), lida inteira;
 - as [políticas](https://developer.riotgames.com/policies/general) e as regras de [chaves de API](https://developer.riotgames.com/api-keys.html);
 - a lista de endpoints de um [schema OpenAPI mantido pela comunidade](https://www.mingweisamuel.com/riotapi-schema/openapi-3.0.0.json), gerado diariamente a partir da [referência oficial](https://developer.riotgames.com/apis), que não mostra os endpoints sem JavaScript;
-- chamadas feitas direto aos arquivos do Data Dragon para conferir o que existe.
+- chamadas feitas direto aos arquivos do Data Dragon para conferir o que existe;
+- o site e a página no Google Play do [LoLegacy](https://www.lolegacyapp.com/) e do [Riot Mobile](https://www.riotgames.com/pt-br/riot-mobile-download), lidos em 10/12/2026 (ver seção 4).
 
 ## Resumo
 
@@ -14,6 +15,7 @@ Levantamento do que a Riot oferece no [Developer Portal](https://developer.riotg
 - **Com chave de API (precisa de um servidor próprio):** o perfil de um jogador pelo Riot ID, com elo, maestria, histórico de partidas com detalhes e linha do tempo, partida em andamento, desafios, Clash, rotação gratuita e status dos servidores. A chave **não pode ir dentro do app**, então essas chamadas passam por um backend do Wardex.
 - **Com login Riot (RSO, só com chave de produção):** a conta do próprio jogador, partidas personalizadas e replays.
 - **Fora do alcance de um app de celular:** a API do jogo em andamento (Live Client Data) e a de replays só respondem em `127.0.0.1` no PC onde o jogo roda. A API do cliente (LCU) não tem suporte oficial.
+- **Concorrentes:** o Riot Mobile (oficial) cuida da conta e do social, mas mostra poucas estatísticas e não funciona offline. O LoLegacy é uma enciclopédia com builds e perfil de jogador, mas é criticado pelos anúncios invasivos e por estatísticas às vezes erradas. O espaço do Wardex está entre os dois: guia do jogo completo e offline, sem anúncios invasivos e com dados de fonte clara.
 - **Proibido pelas regras da Riot:** calculadora de MMR/elo, taxa de vitória de aumentos e itens da Arena, identificar jogadores escondidos pelo jogo, mostrar informação que o jogador não teria no jogo e apps que decidem pelo jogador.
 
 ## 1. Fontes de dados
@@ -166,13 +168,76 @@ Precisa de um serviço pequeno (ex.: Cloudflare Workers, Cloud Run ou uma funç�
 - recomendações que decidem pelo jogador (ex.: "compre este item agora" automático) em vez de apresentar opções;
 - funcionalidades baseadas na LCU ou na API local do jogo, que não chegam ao celular ou não têm suporte.
 
-## 4. Recomendação de ordem
+## 4. Concorrentes diretos
 
-1. **Fase A primeiro.** Itens, runas, feitiços e atributos por nível usam a mesma fonte, o mesmo cache e o mesmo idioma que o app já tem, sem custo de servidor nem aprovação. Sugestão: catálogo de itens (com a árvore de receita), depois atributos por nível no detalhe e, por fim, runas e feitiços.
+Dados das páginas no Google Play (EUA, em inglês) e dos sites oficiais em 10/12/2026.
+
+| | Riot Mobile | LoLegacy ("Probuilds for LoL & Wild Rift") |
+|---|---|---|
+| Quem faz | Riot Games (app oficial) | iLoveLoL (desenvolvedor independente, Quoc Hoang Nguyen) |
+| Downloads e nota | 10 mi+; 4,4 ★ (317 mil avaliações) | 1 mi+; 4,6 ★ (37,8 mil avaliações) |
+| Plataformas | Android e iOS | Só Android |
+| Jogos | Todos os da Riot (LoL, VALORANT, TFT, Wild Rift, LoR, 2XKO, Riftbound) | LoL e Wild Rift |
+| Monetização | Não declara anúncios nem compras na página da loja | Anúncios (AdMob) e compras no app de US$ 1,99 a 24,99 (versão Premium sem anúncios) |
+| Última atualização | 8/12/2026 | 9/12/2026 (dados do patch 26.24) |
+
+### Riot Mobile
+Funcionalidades anunciadas:
+- chat e lista de amigos de todos os jogos;
+- histórico de partidas e resumo de atividade ("seus picks favoritos e o seu progresso geral nas ranqueadas"), com comparação com amigos;
+- autenticação em dois fatores e login por QR code;
+- notas de atualização e notícias;
+- esports (agenda, VODs, sem spoilers);
+- recompensas por assistir partidas e transmissões.
+
+Não tem enciclopédia de campeões, itens, runas nem builds.
+
+O que os usuários elogiam e criticam, nas avaliações em destaque:
+- **Elogio:** a integração com o chat e os amigos do cliente, e o histórico de partidas do LoL, que chegou recentemente.
+- **Crítica:** "barely shows any match stats" (quase não mostra estatísticas da partida); não deixa editar runas, conjuntos de itens nem o ícone de perfil.
+- **Crítica:** "it does not work offline what-so-ever" (não funciona sem internet), nem para ver o código de autenticação.
+- **Aviso da própria Riot:** o histórico "é atualizado periodicamente", então partidas recentes podem demorar a aparecer.
+
+### LoLegacy
+Funcionalidades anunciadas:
+- **Builds e guias:** builds "feitas analisando milhões de partidas ranqueadas", builds de jogadores profissionais, confrontos (matchups), counters, dicas, combos e tier list.
+- **Universo do jogo:** história, contos, áudios, quadrinhos, artes e cinemáticas, e uma frase de um campeão aleatório a cada abertura do app.
+- **Perfil de qualquer jogador:** histórico de partidas, elo, estatísticas e maestria em todas as regiões, menos as da Garena.
+- **Rastreador da partida ao vivo:** anunciado com a frase "spy on your enemies live" (espione seus inimigos ao vivo).
+- **Itens e runas:** catálogo de itens com filtro e runas.
+
+O site e a loja não dizem de onde vêm os dados nem como as estatísticas são calculadas (só "dados oficiais do League of Legends e outros serviços confiáveis"). O site traz o aviso legal da Riot.
+
+O que os usuários elogiam e criticam:
+- **Elogio:** o conteúdo do jogo reunido num só lugar.
+- **Crítica:** anúncios que ocupam a tela inteira e não fecham ("had to force close the app").
+- **Crítica:** "stats are also wrong sometimes and not up to date" (estatísticas às vezes erradas e desatualizadas).
+- **Resposta do desenvolvedor:** sugere comprar o Premium para tirar os anúncios.
+
+Privacidade, segundo o próprio desenvolvedor na loja e na política do site: usa Firebase Analytics, Crashlytics e AdMob, compartilha identificadores do aparelho com terceiros e informa que os dados não são criptografados.
+
+### O que isso significa para o Wardex
+- **Espaço entre os dois:** o Riot Mobile é forte no que só a Riot pode fazer (conta, chat, amigos, autenticação) e fraco em conhecimento do jogo e estatísticas. O LoLegacy cobre conhecimento do jogo e perfil, mas a experiência sofre com anúncios e com a confiança nos números.
+- **Diferenciais possíveis, que o Wardex já tem ou consegue ter:**
+  - **funcionar offline:** a crítica ao Riot Mobile é exatamente o que a arquitetura do Wardex resolve (cache no Room, abre sem internet);
+  - **idioma do aparelho:** os dados já seguem o idioma do celular; o site do LoLegacy é só em inglês;
+  - **transparência:** mostrar o patch dos dados e de onde cada número vem (Data Dragon ou partidas analisadas, com o tamanho da amostra), respondendo à crítica de "estatísticas erradas";
+  - **sem anúncios invasivos;**
+  - **acessibilidade:** leitor de tela, fonte grande e contraste já testado.
+- **O que os dois têm e o Wardex não:** perfil de jogador com histórico e elo (Fase B), itens e runas (Fase A) e, no LoLegacy, builds, counters e tier list.
+- **Builds, counters e tier list** dependem de estatísticas agregadas de muitas partidas. É o mesmo job da ordenação por popularidade, só que maior. Estatísticas agregadas sem jogadores específicos são um uso aprovado pela Riot, mas exigem chave de produção e um backend com volume (o LoLegacy diz analisar "milhões de partidas").
+- **Partida ao vivo:** a Riot aprova mostrar o que já aparece na tela de carregamento (campeões, feitiços, runas e elo). O tom "espionar inimigos" deve ser evitado, e jogadores anônimos não podem ser identificados.
+- **Fora do alcance de terceiros:** chat, amigos, autenticação, login por QR e recompensas são exclusivos da conta Riot. Não vale competir nisso.
+- **Builds de profissionais:** exigem saber quem são os jogadores profissionais e as contas deles, o que não vem da API. Fica de fora por enquanto.
+
+## 5. Recomendação de ordem
+
+1. **Fase A primeiro.** Itens, runas, feitiços e atributos por nível usam a mesma fonte, o mesmo cache e o mesmo idioma que o app já tem, sem custo de servidor nem aprovação. Ela também fecha a parte da enciclopédia que o LoLegacy tem e o Riot Mobile não. Sugestão: catálogo de itens (com a árvore de receita), depois atributos por nível no detalhe e, por fim, runas e feitiços. Vale mostrar o patch dos dados na tela desde já, um diferencial barato contra a crítica de dados desatualizados.
 2. **Preparar a Fase B em paralelo:**
    - criar a chave pessoal no portal;
    - escolher onde o backend roda;
    - definir o contrato entre app e backend (o app nunca chama `api.riotgames.com` direto).
-   - O primeiro recurso seria o perfil pelo Riot ID, que é a base de histórico, estatísticas e partida em andamento.
+   - O primeiro recurso seria o perfil pelo Riot ID, que é a base de histórico, estatísticas e partida em andamento. É onde o Riot Mobile mais apanha nas avaliações (poucas estatísticas, nada offline), então o histórico do Wardex deve ser detalhado e ficar salvo no aparelho.
+   - Builds, counters e tier list vêm depois, junto com o job de estatísticas agregadas, quando houver chave de produção.
 3. **Antes de publicar o app:** registrar o produto, incluir o aviso legal e pedir a chave de produção com o protótipo da Fase B funcionando.
 4. **Fase C** depois da chave de produção aprovada.
