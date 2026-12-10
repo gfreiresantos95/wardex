@@ -1,7 +1,12 @@
 package com.gabrielfreire.wardex.ui.preview
 
+import com.gabrielfreire.wardex.domain.model.Ability
+import com.gabrielfreire.wardex.domain.model.AbilitySlot
 import com.gabrielfreire.wardex.domain.model.Champion
+import com.gabrielfreire.wardex.domain.model.ChampionDetail
 import com.gabrielfreire.wardex.domain.model.ChampionImages
+import com.gabrielfreire.wardex.domain.model.ChampionRatings
+import com.gabrielfreire.wardex.domain.model.Skin
 import com.gabrielfreire.wardex.domain.usecase.GetChampionsFeedUseCase.Companion.CAROUSEL_SIZE
 
 /** Campeões de exemplo para as previews, no formato em que chegam da API (títulos em minúsculas). */
@@ -27,6 +32,52 @@ object PreviewData {
 
     val carousel: List<Champion> = champions.take(CAROUSEL_SIZE)
     val list: List<Champion> = champions.drop(CAROUSEL_SIZE)
+
+    /** Detalhe de exemplo, com textos do tamanho dos reais. */
+    val detail = ChampionDetail(
+        id = "Ahri",
+        name = "Ahri",
+        title = "a Raposa de Nove Caudas",
+        lore = "A ligação de Ahri com a magia do mundo espiritual é inata. Ela é uma vastaya com traços de " +
+            "raposa, capaz de manipular as emoções de sua presa e consumir sua essência.\n\n" +
+            "Antes um predador selvagem, Ahri hoje busca entender o próprio passado.",
+        tags = listOf("Mage", "Assassin"),
+        resource = "Mana",
+        ratings = ChampionRatings(attack = 3, defense = 4, magic = 8, difficulty = 5),
+        abilities = listOf(
+            Ability(
+                slot = AbilitySlot.PASSIVE,
+                name = "Furto de Essência",
+                description = "Depois de abater 9 tropas ou monstros, Ahri se cura.",
+                icon = "passive/Ahri",
+            ),
+            Ability(
+                slot = AbilitySlot.Q,
+                name = "Orbe da Ilusão",
+                description = "Ahri lança e puxa de volta seu orbe, causando Dano Mágico na ida " +
+                    "e Dano Verdadeiro na volta.",
+                icon = "spell/AhriQ",
+                cooldown = "7",
+                cost = "55/65/75/85/95",
+            ),
+            Ability(
+                slot = AbilitySlot.R,
+                name = "Ímpeto Espiritual",
+                description = "Ahri avança e dispara raios de essência, causando dano a inimigos próximos.",
+                icon = "spell/AhriR",
+                cooldown = "130/105/80",
+                cost = "100",
+            ),
+        ),
+        skins = listOf(
+            Skin(num = 0, name = null, splash = "splash/Ahri_0", loading = "loading/Ahri_0"),
+            Skin(num = 1, name = "Ahri da Dinastia", splash = "splash/Ahri_1", loading = "loading/Ahri_1"),
+            Skin(num = 2, name = "Ahri Noturna", splash = "splash/Ahri_2", loading = "loading/Ahri_2"),
+        ),
+        allyTips = listOf("Use Encanto para iniciar seus combos."),
+        enemyTips = listOf("Fique atrás das tropas para dificultar o uso de Encanto."),
+        splash = "splash/Ahri",
+    )
 
     private fun champion(
         id: String,

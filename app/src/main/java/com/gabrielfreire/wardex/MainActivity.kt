@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.gabrielfreire.wardex.ui.home.HomeRoute
+import com.gabrielfreire.wardex.ui.navigation.WardexNavHost
 import com.gabrielfreire.wardex.ui.theme.WardexTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             WardexTheme {
-                HomeRoute()
+                WardexNavHost()
             }
         }
     }

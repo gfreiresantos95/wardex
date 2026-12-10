@@ -46,12 +46,12 @@ import androidx.paging.compose.itemKey
 import com.gabrielfreire.wardex.R
 import com.gabrielfreire.wardex.domain.model.Champion
 import com.gabrielfreire.wardex.domain.model.FailureReason
+import com.gabrielfreire.wardex.ui.components.FullScreenLoading
+import com.gabrielfreire.wardex.ui.components.FullScreenMessage
+import com.gabrielfreire.wardex.ui.components.fullScreenMessage
+import com.gabrielfreire.wardex.ui.components.refreshMessage
 import com.gabrielfreire.wardex.ui.home.components.ChampionCarousel
 import com.gabrielfreire.wardex.ui.home.components.ChampionListItem
-import com.gabrielfreire.wardex.ui.home.components.FullScreenLoading
-import com.gabrielfreire.wardex.ui.home.components.FullScreenMessage
-import com.gabrielfreire.wardex.ui.home.components.fullScreenMessage
-import com.gabrielfreire.wardex.ui.home.components.refreshMessage
 import com.gabrielfreire.wardex.ui.preview.PreviewData
 import com.gabrielfreire.wardex.ui.preview.PreviewScreens
 import com.gabrielfreire.wardex.ui.preview.WardexPreview
@@ -65,6 +65,7 @@ const val ChampionListTestTag = "champion_list"
 /** Ponto de entrada da tela principal, ligado ao [HomeViewModel]. */
 @Composable
 fun HomeRoute(
+    onChampionClick: (championId: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -74,6 +75,7 @@ fun HomeRoute(
         champions = viewModel.champions.collectAsLazyPagingItems(),
         onRefresh = viewModel::refresh,
         onRefreshErrorDismiss = viewModel::dismissRefreshError,
+        onChampionClick = onChampionClick,
         modifier = modifier,
     )
 }
@@ -85,6 +87,7 @@ fun HomeScreen(
     champions: LazyPagingItems<Champion>,
     onRefresh: () -> Unit,
     onRefreshErrorDismiss: () -> Unit,
+    onChampionClick: (championId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -99,7 +102,7 @@ fun HomeScreen(
             .fillMaxSize()
             .padding(innerPadding)
         when (uiState) {
-            HomeUiState.Loading -> FullScreenLoading(contentModifier)
+            HomeUiState.Loading -> FullScreenLoading(stringResource(R.string.home_loading), contentModifier)
             HomeUiState.Empty -> FullScreenMessage(stringResource(R.string.home_empty), contentModifier, onRefresh)
             is HomeUiState.Error ->
                 FullScreenMessage(stringResource(uiState.reason.fullScreenMessage()), contentModifier, onRefresh)
@@ -108,7 +111,7 @@ fun HomeScreen(
                 onRefresh = onRefresh,
                 modifier = contentModifier,
             ) {
-                ChampionsGrid(uiState.carousel, champions)
+                ChampionsGrid(uiState.carousel, champions, onChampionClick)
             }
         }
     }
@@ -142,6 +145,7 @@ private fun RefreshErrorSnackbar(
 private fun ChampionsGrid(
     carousel: List<Champion>,
     champions: LazyPagingItems<Champion>,
+    onChampionClick: (championId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyVerticalGrid(
@@ -154,7 +158,7 @@ private fun ChampionsGrid(
     ) {
         if (carousel.isNotEmpty()) {
             fullWidthItem(key = "featured_title") { SectionTitle(stringResource(R.string.home_featured)) }
-            fullWidthItem(key = "carousel") { ChampionCarousel(carousel) }
+            fullWidthItem(key = "carousel") { ChampionCarousel(carousel, onChampionClick) }
         }
         if (champions.itemCount > 0) {
             fullWidthItem(key = "all_title") { SectionTitle(stringResource(R.string.home_all_champions)) }
@@ -164,7 +168,11 @@ private fun ChampionsGrid(
             key = champions.itemKey { it.id },
         ) { index ->
             champions[index]?.let { champion ->
-                ChampionListItem(champion, Modifier.padding(horizontal = 16.dp))
+                ChampionListItem(
+                    champion = champion,
+                    onClick = { onChampionClick(champion.id) },
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
             }
         }
         if (champions.loadState.append is LoadState.Loading) {
@@ -220,6 +228,7 @@ private fun HomeScreenPreview(
             champions = flowOf(PagingData.from(PreviewData.list)).collectAsLazyPagingItems(),
             onRefresh = {},
             onRefreshErrorDismiss = {},
+            onChampionClick = {},
         )
     }
 }

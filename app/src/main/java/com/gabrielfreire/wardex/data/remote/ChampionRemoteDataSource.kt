@@ -1,5 +1,6 @@
 package com.gabrielfreire.wardex.data.remote
 
+import com.gabrielfreire.wardex.data.remote.dto.ChampionDetailDto
 import com.gabrielfreire.wardex.di.IoDispatcher
 import com.gabrielfreire.wardex.domain.model.Champion
 import kotlinx.coroutines.CoroutineDispatcher
@@ -26,6 +27,15 @@ class ChampionRemoteDataSource @Inject constructor(
     /** Todos os campeões da [version], na ordem da API. */
     suspend fun fetchChampions(version: String): List<Champion> = safeCall {
         api.getChampions(version, DataDragonConfig.LANGUAGE).toDomain()
+    }
+
+    /**
+     * Detalhes do campeão [championId] na [version]. Devolve o DTO, e não o modelo de domínio,
+     * porque o repository o guarda como veio da API e só converte na leitura.
+     */
+    suspend fun fetchChampionDetail(version: String, championId: String): ChampionDetailDto = safeCall {
+        api.getChampionDetail(version, DataDragonConfig.LANGUAGE, championId).data[championId]
+            ?: throw RemoteError.InvalidResponse("Campeão $championId ausente na resposta")
     }
 
     @Suppress("TooGenericExceptionCaught") // Qualquer falha inesperada vira RemoteError.

@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.gabrielfreire.wardex.R
 import com.gabrielfreire.wardex.domain.model.Champion
+import com.gabrielfreire.wardex.ui.components.capitalizedTitle
 import com.gabrielfreire.wardex.ui.preview.PreviewData
 import com.gabrielfreire.wardex.ui.preview.PreviewThemes
 import com.gabrielfreire.wardex.ui.preview.WardexPreview
@@ -47,10 +48,11 @@ private const val GRADIENT_END_ALPHA = 0.85f
 private const val SUBTITLE_ALPHA = 0.85f
 private val MaxPageWidth = 560.dp
 
-/** Carrossel horizontal com a arte (splash) dos campeões em destaque. */
+/** Carrossel horizontal com a arte (splash) dos campeões em destaque. Tocar em uma página abre o detalhe. */
 @Composable
 fun ChampionCarousel(
     champions: List<Champion>,
+    onChampionClick: (championId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val pagerState = rememberPagerState(pageCount = { champions.size })
@@ -65,6 +67,7 @@ fun ChampionCarousel(
         ) { page ->
             CarouselCard(
                 champion = champions[page],
+                onClick = { onChampionClick(champions[page].id) },
                 pageDescription = stringResource(R.string.home_carousel_page, page + 1, champions.size),
             )
         }
@@ -81,10 +84,12 @@ fun ChampionCarousel(
 @Composable
 private fun CarouselCard(
     champion: Champion,
+    onClick: () -> Unit,
     pageDescription: String,
     modifier: Modifier = Modifier,
 ) {
     Card(
+        onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(SPLASH_ASPECT_RATIO)
@@ -168,7 +173,7 @@ const val ChampionCarouselTestTag = "champion_carousel"
 @Composable
 private fun ChampionCarouselPreview() {
     WardexPreview {
-        ChampionCarousel(PreviewData.carousel, Modifier.padding(vertical = 16.dp))
+        ChampionCarousel(PreviewData.carousel, onChampionClick = {}, modifier = Modifier.padding(vertical = 16.dp))
     }
 }
 
