@@ -20,7 +20,14 @@ interface ChampionRepository {
     /** Campeões paginados, na ordem da API, pulando os [skip] primeiros. */
     fun pagedChampions(skip: Int, pageSize: Int): Flow<PagingData<Champion>>
 
-    /** Atualiza o cache se houver versão nova. Nunca lança exceção; falhas vêm em [RefreshResult.Failed]. */
+    /** Versão do patch dos dados salvos; nula enquanto não há cache. */
+    fun observeDataVersion(): Flow<String?>
+
+    /**
+     * Atualiza o cache se houver versão nova. Chamadas simultâneas rodam uma de cada vez, então a segunda
+     * encontra o cache já atualizado e não baixa tudo de novo.
+     * Nunca lança exceção; falhas vêm em [RefreshResult.Failed].
+     */
     suspend fun refresh(): RefreshResult
 
     /** Detalhes salvos do campeão [championId]; nulo enquanto não foram baixados. */

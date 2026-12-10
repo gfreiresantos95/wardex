@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 /**
- * Conteúdo da tela principal: o carrossel com os primeiros campeões e a lista com os seguintes.
+ * Conteúdo da tela de campeões: o carrossel com os primeiros campeões e a lista com os seguintes.
  *
  * Os dois vêm da mesma ordenação, e a lista começa exatamente onde o carrossel termina,
  * então nenhum campeão aparece nos dois.

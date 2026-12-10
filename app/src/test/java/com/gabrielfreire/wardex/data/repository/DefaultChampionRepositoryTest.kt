@@ -15,6 +15,8 @@ import com.gabrielfreire.wardex.testutil.inMemoryDatabase
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -58,6 +60,30 @@ class DefaultChampionRepositoryTest {
         assertEquals(RefreshResult.Updated, result)
         assertEquals(listOf("Zed", "Aatrox"), dao.getAll().map { it.id })
         assertEquals("16.24.1", dao.getCacheInfo()?.version)
+    }
+
+    @Test
+    fun `duas atualizacoes ao mesmo tempo baixam os campeoes uma vez so`() = runTest {
+        coEvery { remote.fetchLatestVersion() } returns "16.24.1"
+        coEvery { remote.fetchChampions("16.24.1", "pt_BR") } coAnswers {
+            delay(DOWNLOAD_DELAY_MILLIS)
+            listOf(champion("Ahri"))
+        }
+
+        val first = async { repository.refresh() }
+        val second = async { repository.refresh() }
+
+        assertEquals(setOf(RefreshResult.Updated, RefreshResult.UpToDate), setOf(first.await(), second.await()))
+        coVerify(exactly = 1) { remote.fetchChampions(any(), any()) }
+    }
+
+    @Test
+    fun `a versao dos dados acompanha o cache`() = runTest {
+        assertNull(repository.observeDataVersion().first())
+
+        dao.replaceAll("16.24.1", "pt_BR", listOf(champion("Ahri").toEntity(0)))
+
+        assertEquals("16.24.1", repository.observeDataVersion().first())
     }
 
     @Test
@@ -216,5 +242,9 @@ class DefaultChampionRepositoryTest {
         repository.refresh()
 
         assertNull(repository.observeChampionDetail("Ahri").first())
+    }
+
+    private companion object {
+        const val DOWNLOAD_DELAY_MILLIS = 100L
     }
 }
