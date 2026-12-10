@@ -1,0 +1,5 @@
+{"type":"champion","format":"standAloneComplex","version":"16.24.1","data":{
+"Zed":{"version":"16.24.1","id":"Zed","key":"238","name":"Zed","title":"o Mestre das Sombras","blurb":"Implacável e impiedoso...","info":{"attack":9,"defense":2,"magic":1,"difficulty":7},"image":{"full":"Zed.png","sprite":"champion5.png","group":"champion","x":0,"y":0,"w":48,"h":48},"tags":["Assassin"],"partype":"Energia","stats":{"hp":654}},
+"Aatrox":{"version":"16.24.1","id":"Aatrox","key":"266","name":"Aatrox","title":"a Espada Darkin","blurb":"Antes defensores honrados de Shurima...","info":{"attack":8,"defense":4,"magic":3,"difficulty":4},"image":{"full":"Aatrox.png","sprite":"champion0.png","group":"champion","x":0,"y":0,"w":48,"h":48},"tags":["Fighter","Tank"],"partype":"Poço de Sangue","stats":{"hp":650}},
+"MonkeyKing":{"version":"16.24.1","id":"MonkeyKing","key":"62","name":"Wukong","title":"o Rei Macaco","blurb":"Wukong é um trapaceiro vastaya...","info":{"attack":8,"defense":5,"magic":2,"difficulty":3},"image":{"full":"MonkeyKing.png","sprite":"champion2.png","group":"champion","x":0,"y":0,"w":48,"h":48},"tags":["Fighter","Tank"],"partype":"Mana","stats":{"hp":610}}
+}}

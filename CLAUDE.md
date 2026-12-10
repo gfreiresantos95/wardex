@@ -2,28 +2,92 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Project state
+## Contexto do projeto
 
-Wardex is a single-module Android app (`:app`, package `com.gabrielfreire.wardex`) built with Jetpack Compose + Material 3. It is currently the unmodified Android Studio "Empty Activity" template: `MainActivity` renders a `Greeting` inside `WardexTheme`. There is no app-specific architecture yet. Update this file as real structure is introduced.
+Projeto pessoal de estudo de **desenvolvimento agêntico com Claude Code**: um app Android que lista **campeões de League of Legends** com dados da Riot Games. O Wardex é a continuação do repositório [desafio-mobile-android](https://github.com/gfreiresantos95/desafio-mobile-android) (app "Champions"), que nasceu de um desafio técnico de processo seletivo (o original usava a Marvel API, descontinuada) e foi encerrado e arquivado na versão 1.
 
-## Commands
+Estado atual: a **versão 1** foi trazida do repositório anterior com o nome novo (pacote `com.gabrielfreire.wardex`, app "Wardex", ícone com a letra "W") e cumpre todos os requisitos do desafio: tela principal com carrossel, lista infinita, cache offline, tema e ícone próprios e previews de todas as telas e componentes. O próximo passo é a **versão 2**.
 
-Run from the repo root. On Windows use `.\gradlew.bat` (PowerShell) or `./gradlew` (Git Bash).
+### Requisitos
 
-- Build debug APK: `./gradlew assembleDebug`
-- Install on a connected device/emulator: `./gradlew installDebug`
-- Unit tests (JVM): `./gradlew testDebugUnitTest`
-- Single unit test: `./gradlew testDebugUnitTest --tests "com.gabrielfreire.wardex.ExampleUnitTest.addition_isCorrect"`
-- Instrumented tests (needs a device/emulator): `./gradlew connectedDebugAndroidTest`
-- Single instrumented test: `./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.gabrielfreire.wardex.ExampleInstrumentedTest`
-- Lint: `./gradlew lintDebug`
+O `README.md` é a fonte da verdade. Ele compara os requisitos e diferenciais **antigos** (do desafio de 2020) com os **novos**, que prevalecem: Compose, MVVM com camadas `data`/`domain`/`ui`, Coroutines + Flow, Hilt, Room (offline-first), Paging 3, Coil 3, Android Lint + detekt e CI no GitHub Actions.
 
-## Build setup notes
+### Escopo por versão
 
-- Toolchain is recent: Gradle 9.5, AGP 9.3, Kotlin 2.2, compileSdk/targetSdk 37, minSdk 24. The Gradle daemon JVM is provisioned as JDK 25 (`gradle/gradle-daemon-jvm.properties` via the foojay resolver); app bytecode targets Java 11.
-- AGP 9 has built-in Kotlin support, so there is no `org.jetbrains.kotlin.android` plugin; only `kotlin.compose` is applied alongside `android.application`. Don't add the Kotlin Android plugin back.
-- All dependency and plugin versions live in the version catalog `gradle/libs.versions.toml`; reference them as `libs.*` in build scripts. Compose library versions come from the Compose BOM.
-- Repositories are declared only in `settings.gradle.kts` (`FAIL_ON_PROJECT_REPOS`), so module build files must not declare repositories.
-- Configuration cache is enabled (`gradle.properties`); custom build logic must be configuration-cache compatible.
-- R8 keep rules go in `app/src/main/keepRules/` (AGP 9 style, not `proguard-rules.pro`). Release minification is currently disabled (`optimization { enable = false }`).
-- `WardexTheme` uses dynamic color on Android 12+, so the static palette in `ui/theme/Color.kt` only applies on older devices or when `dynamicColor = false`.
+- **Versão 1 (concluída):** só a tela principal. Campeões na **ordem em que vêm da API**, dados em **`pt_BR` fixo**, **módulo único** `:app`.
+- **Versão 2 (próxima):** tela de detalhe com Navigation Compose (lore, habilidades e skins via `champion/{id}.json`), ordenação baseada em análises e idioma dos dados configurável.
+- **Versão 3:** modularização. Até lá, não crie novos módulos Gradle.
+
+Itens obrigatórios da tela principal:
+- Carrossel superior com **5** campeões
+- Lista **vertical** abaixo com os campeões seguintes, **sem repetir** os do carrossel
+- Scroll infinito
+- Informações exibidas ficam a critério (nome, título, descrição, imagens etc.)
+
+### Fonte de dados
+
+Portal da Riot: https://developer.riotgames.com/docs/portal. Os dados estáticos de campeões vêm do **Data Dragon** (CDN pública, sem API key):
+- `https://ddragon.leagueoflegends.com/api/versions.json` → versão mais recente do patch
+- `https://ddragon.leagueoflegends.com/cdn/{version}/data/pt_BR/champion.json` → todos os campeões (há também `champion/{id}.json` com detalhes)
+- Imagens: `cdn/{version}/img/champion/{id}.png` (ícone), `cdn/img/champion/splash/{id}_0.jpg` e `cdn/img/champion/loading/{id}_0.jpg`
+
+O `champion.json` retorna a lista inteira de uma vez, sem paginação no servidor: o scroll infinito pagina localmente a partir do cache no Room. O campo `data` é um objeto JSON (mapa), então guarde a posição original de cada campeão para preservar a ordem da API. Só as APIs autenticadas da Riot exigem `X-Riot-Token`; se forem usadas, a chave vai em `local.properties` (exposta via `BuildConfig`), nunca no código.
+
+### Outros pontos
+
+- Projeto pessoal e acadêmico, sem relação com a empresa do desafio original: não use o nome nem a marca dessa empresa no código, nas strings ou nos recursos do app.
+- Branches: `develop` é a branch padrão e é **protegida**: só recebe mudanças por PR (branch `feature/*`, `chore/*` ou `docs/*` criada a partir dela) com a CI passando, e as branches são apagadas após o merge. A `main` não é usada no dia a dia. Wiki, Projects e Issues estão desligados: o projeto é mantido só pelo autor.
+- Dependabot ativo (`.github/dependabot.yml`), abrindo PRs para a `develop`. Ele ignora Kotlin 2.5+ e detekt 2.0/Compose Rules 0.5+ (ver Stack e build). Código sob licença MIT (`LICENSE`).
+- O plano de etapas, a stack e as decisões (com justificativas) estão em `docs/PLANEJAMENTO.md`, e a seção **Documentação** do README registra cada etapa em um "Passo N" (o que foi feito, como e por quê). Ao fechar uma etapa, atualize os três (plano, README e este arquivo).
+- O README antigo pedia minSdk 21; o projeto usa `minSdk = 24` (mínimo das versões atuais do Compose/AGP).
+
+## Stack e build
+
+- Módulo único `:app`, pacote `com.gabrielfreire.wardex`, UI em **Jetpack Compose** + Material 3 (tema em `ui/theme/`).
+- Pacotes por camada: `data` (rede, Room, repositórios), `domain` (modelos e casos de uso), `ui` (telas, ViewModels, tema) e `di` (módulos Hilt). Crie cada pacote quando houver código para ele.
+- **Hilt**: `WardexApplication` (`@HiltAndroidApp`) e `MainActivity` (`@AndroidEntryPoint`). Use o dispatcher `@IoDispatcher` (`di/DispatchersModule.kt`) em vez de `Dispatchers.IO` direto, para poder trocá-lo nos testes. Processadores de anotação (Hilt, Room) usam **KSP**, não kapt.
+- **Rede** (`data/remote`): `DataDragonApi` (Retrofit) → `ChampionRemoteDataSource`, que converte toda falha em `RemoteError` (`Network`, `Http(code)`, `InvalidResponse`). As camadas de cima tratam só `RemoteError`, nunca exceções do Retrofit ou do OkHttp. Os DTOs ficam em `data/remote/dto` e só saem da camada `data` convertidos para `domain.model.Champion`. URLs de imagem são montadas em `DataDragonImageUrls`.
+- **Cache** (`data/local`): Room (`WardexDatabase`, arquivo `wardex.db`) com as tabelas `champions` (coluna `position` = ordem da API; sempre ordene por ela) e `cache_info` (versão do patch, linha única). Grave sempre pelo `ChampionDao.replaceAll`, que troca campeões e versão em uma única transação. O schema é exportado em `app/schemas/`: ao mudar uma entidade, suba a `version` do banco e escreva a migração.
+- **Repository** (`domain/repository/ChampionRepository` → `data/repository/DefaultChampionRepository`): offline-first. A UI lê do Room, e `refresh()` consulta o `versions.json` e só baixa o `champion.json` quando o patch mudou ou o cache está vazio. O `refresh()` não lança exceção: retorna `RefreshResult` (`Updated`, `UpToDate`, `Failed(FailureReason)`), e uma falha nunca apaga o cache.
+- **Feed da tela principal** (`domain/usecase/GetChampionsFeedUseCase`): devolve `ChampionsFeed` com `carousel` (os primeiros `CAROUSEL_SIZE = 5`) e `list` (`PagingData`, `PAGE_SIZE = 20`, começando em `skip = CAROUSEL_SIZE`). A regra de "sem repetir" depende de os dois usarem a mesma constante. Não monte o carrossel ou a lista por fora do caso de uso. A paginação é local: o `PagingSource` do Room filtra por `position >= skip`, sem `RemoteMediator`, porque a API devolve tudo de uma vez.
+- **Tela principal** (`ui/home`):
+  - `HomeRoute` liga o `HomeViewModel` ao `HomeScreen`. O `HomeScreen` é stateless (recebe `HomeUiState`, `LazyPagingItems` e callbacks), e é ele que os testes de UI usam.
+  - O `HomeUiState` é `Loading`/`Error`/`Empty` só quando **não há cache**. Com cache, é sempre `Content`, e uma falha de atualização vira `refreshError` (snackbar), nunca tela de erro.
+  - Componentes ficam em `ui/home/components`. Todo texto visível vai em `res/values/strings.xml` (pt-BR). As classes dos campeões vêm em inglês da API e são traduzidas em `tagLabel()`.
+  - A lista usa `LazyVerticalGrid` com `GridCells.Adaptive`, para ter mais colunas em telas largas. Itens de largura total (títulos, carrossel) usam `fullWidthItem`.
+- **Imagens:** só com `AsyncImage` do Coil. O `ImageLoader` vem do Hilt (`di/ImageModule`) e é registrado em `WardexApplication` (`SingletonImageLoader.Factory`), com cache em memória e disco e o mesmo `OkHttpClient` da API.
+- **Tema** (`ui/theme`, `WardexTheme`): paleta azul-marinho e dourado, **sem cores dinâmicas** (decisão 6 do plano). Use sempre `MaterialTheme.colorScheme`, nunca cores fixas nos componentes (a exceção é o texto branco sobre o degradê do carrossel). Ao mudar a paleta, mantenha o `ColorContrastTest` passando (WCAG AA nos modos claro e escuro) e atualize `res/values/colors.xml` (`wardex_*`), usado pelo ícone e pelo fundo da janela (`Theme.Wardex`).
+- **Ícone:** letra "W" dourada dentro de um anel, adaptativo e vetorial (`drawable/ic_launcher_*`, `mipmap-anydpi-v26`), com versão vetorial para API 24 e 25 em `mipmap-anydpi`. Não há PNGs por densidade.
+- **Previews:** todo composable público de UI tem preview privada no fim do próprio arquivo. Use `@PreviewThemes` (claro e escuro) em componentes e `@PreviewScreens` (mais fonte 200% e tablet) em telas, sempre dentro de `WardexPreview { }`, que aplica o tema e troca as imagens do Coil por um placeholder. Dados de exemplo ficam em `ui/preview/PreviewData`. Telas são pré-visualizadas pela versão stateless (`HomeScreen`, nunca `HomeRoute`), com estados via `PreviewParameterProvider` e a lista via `flowOf(PagingData.from(...))`. Ao criar uma anotação de preview nova, acrescente-a ao `ignoreAnnotated` do `UnusedPrivateMember` no `detekt.yml`.
+- As Compose Rules do detekt exigem: parâmetro `modifier: Modifier = Modifier` em composables que emitem UI, callbacks no presente (`onRefresh`, não `onRefreshed`) e `rememberUpdatedState` para callbacks usados dentro de `LaunchedEffect`.
+- Testes de ViewModel usam `testutil/MainDispatcherRule` e `testutil/FakeChampionRepository`. Testes de UI usam `createComposeRule()` com Robolectric e `PagingData.from(lista)`. Evite `asSnapshot()` em fluxos com `cachedIn(viewModelScope)`, porque ele trava; a paginação é testada em `GetChampionsFeedUseCaseTest`.
+- Testes que usam Room rodam na JVM com **Robolectric** (`@RunWith(RobolectricTestRunner::class)` + `testutil/inMemoryDatabase()`), então também rodam na CI. Use `testutil/champion(id)` para criar campeões de teste.
+- Testes de rede usam `mockwebserver3` com fixtures em `app/src/test/resources/` (o `champion.json` de teste é um recorte da resposta real, fora de ordem alfabética para validar a ordem da API).
+- **AGP 9.x** com Kotlin embutido: não há plugin `org.jetbrains.kotlin.android`. Não adicione esse plugin manualmente. A versão do Kotlin vem de `kotlin` no catálogo (via plugins `kotlin.compose`/`kotlin.serialization`).
+- **Kotlin fixado em 2.4.x**: as libs atuais exigem pelo menos Kotlin 2.4, e o processador do Hilt 2.61 não lê metadata 2.5. Só suba para 2.5+ junto com uma versão do Hilt que suporte.
+- Dependências e plugins centralizados no version catalog `gradle/libs.versions.toml` — adicione libs lá e referencie via `libs.*`.
+- `compileSdk` 37.1 (exigido por Coil 3.7/Compose 1.13), `targetSdk` 37, Java 11, Gradle 9.5, configuration cache habilitado.
+- **detekt 1.23.8** (última estável) com `detekt-formatting` e Compose Rules 0.4.28. Versões mais novas das Compose Rules exigem o detekt 2.0, ainda em alfa. Configuração em `config/detekt/detekt.yml`, aplicada no projeto raiz; o `check` do `:app` depende dele.
+- CI: `.github/workflows/ci.yml` roda `./gradlew check assembleDebug` em push e PR para `main`/`develop`. O cache do Gradle é salvo em `main` e `develop` (o padrão do `setup-gradle` é só a branch padrão) para não baixar tudo do Maven Central a cada execução, o que já causou HTTP 429. Pelo mesmo motivo, o `settings.gradle.kts` usa primeiro o espelho do Maven Central mantido pelo Google (`maven-central.storage-download.googleapis.com`) e deixa o `mavenCentral()` como alternativa: não remova o espelho. Evite plugins publicados só no Gradle Plugin Portal (por isso o `foojay-resolver-convention` do template foi removido).
+- Regras R8 ficam em `app/src/main/keepRules/` (convenção do AGP 9, não `proguard-rules.pro`); minificação está desligada no release.
+
+## Comandos
+
+Use `./gradlew` (Git Bash) ou `.\gradlew.bat` (PowerShell).
+
+```bash
+./gradlew assembleDebug                 # build do APK debug
+./gradlew installDebug                  # instala no device/emulador conectado
+./gradlew testDebugUnitTest             # testes unitários (JVM)
+./gradlew testDebugUnitTest --tests "com.gabrielfreire.wardex.ui.home.HomeViewModelTest"            # uma classe
+./gradlew testDebugUnitTest --tests "com.gabrielfreire.wardex.ui.theme.ColorContrastTest.modo*"     # testes pelo nome
+./gradlew connectedDebugAndroidTest     # testes instrumentados (requer device/emulador; hoje não há nenhum)
+./gradlew lintDebug                     # Android Lint
+./gradlew detekt                        # detekt (formatação + análise estática + Compose Rules)
+./gradlew detekt --auto-correct         # corrige automaticamente o que for de formatação
+./gradlew check                         # testes unitários + Android Lint + detekt (o mesmo que a CI)
+```
+
+Rode `./gradlew check` antes de abrir um PR.
+
+Todos os testes, inclusive os de UI do Compose, ficam em `app/src/test/` e rodam na JVM (Robolectric). `app/src/androidTest/` fica para testes que realmente precisem de aparelho.

@@ -1,0 +1,75 @@
+package com.gabrielfreire.wardex.ui.home
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import com.gabrielfreire.wardex.domain.model.Champion
+import com.gabrielfreire.wardex.domain.model.FailureReason
+import com.gabrielfreire.wardex.domain.model.RefreshResult
+import com.gabrielfreire.wardex.domain.repository.ChampionRepository
+import com.gabrielfreire.wardex.domain.usecase.GetChampionsFeedUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class HomeViewModel @Inject constructor(
+    getChampionsFeed: GetChampionsFeedUseCase,
+    private val repository: ChampionRepository,
+) : ViewModel() {
+
+    private val feed = getChampionsFeed()
+
+    /** Situação da última atualização feita a partir da rede. */
+    private data class RefreshStatus(val isRefreshing: Boolean = false, val error: FailureReason? = null)
+
+    private val refreshStatus = MutableStateFlow(RefreshStatus())
+
+    /** Lista abaixo do carrossel, já sem os campeões do carrossel. */
+    val champions: Flow<PagingData<Champion>> = feed.list.cachedIn(viewModelScope)
+
+    val uiState: StateFlow<HomeUiState> = combine(
+        feed.carousel,
+        repository.observeChampionCount(),
+        refreshStatus,
+    ) { carousel, count, status ->
+        when {
+            count > 0 -> HomeUiState.Content(carousel, status.isRefreshing, status.error)
+            status.isRefreshing -> HomeUiState.Loading
+            status.error != null -> HomeUiState.Error(status.error)
+            else -> HomeUiState.Empty
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), HomeUiState.Loading)
+
+    init {
+        refresh()
+    }
+
+    /** Busca dados novos. Ignorado se já houver uma atualização em andamento. */
+    fun refresh() {
+        if (refreshStatus.value.isRefreshing) return
+        refreshStatus.value = RefreshStatus(isRefreshing = true)
+        viewModelScope.launch {
+            val result = repository.refresh()
+            refreshStatus.value = RefreshStatus(error = (result as? RefreshResult.Failed)?.reason)
+        }
+    }
+
+    /** A UI já avisou o usuário sobre a falha da atualização (ex.: a snackbar foi fechada). */
+    fun dismissRefreshError() {
+        refreshStatus.update { it.copy(error = null) }
+    }
+
+    private companion object {
+        /** Mantém os fluxos ativos durante mudanças de configuração, como girar a tela. */
+        const val STOP_TIMEOUT_MILLIS = 5_000L
+    }
+}
