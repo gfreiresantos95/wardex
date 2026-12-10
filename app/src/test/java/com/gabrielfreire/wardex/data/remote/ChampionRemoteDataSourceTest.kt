@@ -60,16 +60,28 @@ class ChampionRemoteDataSourceTest {
     fun `fetchChampions pede o idioma pt_BR da versao informada`() = runTest(dispatcher) {
         server.enqueue(jsonResponse(fixture("champion.json")))
 
-        dataSource.fetchChampions("16.24.1")
+        dataSource.fetchChampions("16.24.1", "pt_BR")
 
         assertEquals("/cdn/16.24.1/data/pt_BR/champion.json", server.takeRequest().url.encodedPath)
+    }
+
+    @Test
+    fun `fetchChampions e fetchChampionDetail pedem o idioma informado`() = runTest(dispatcher) {
+        server.enqueue(jsonResponse(fixture("champion.json")))
+        server.enqueue(jsonResponse(fixture("champion_detail.json")))
+
+        dataSource.fetchChampions("16.24.1", "en_US")
+        dataSource.fetchChampionDetail("16.24.1", "zh_TW", "Ahri")
+
+        assertEquals("/cdn/16.24.1/data/en_US/champion.json", server.takeRequest().url.encodedPath)
+        assertEquals("/cdn/16.24.1/data/zh_TW/champion/Ahri.json", server.takeRequest().url.encodedPath)
     }
 
     @Test
     fun `fetchChampions preserva a ordem da API e mapeia os campos`() = runTest(dispatcher) {
         server.enqueue(jsonResponse(fixture("champion.json")))
 
-        val champions = dataSource.fetchChampions("16.24.1")
+        val champions = dataSource.fetchChampions("16.24.1", "pt_BR")
 
         assertEquals(listOf("Zed", "Aatrox", "MonkeyKing"), champions.map { it.id })
         val wukong = champions.last()
@@ -92,7 +104,7 @@ class ChampionRemoteDataSourceTest {
     fun `erro HTTP vira RemoteError Http com o codigo`() = runTest(dispatcher) {
         server.enqueue(MockResponse.Builder().code(503).build())
 
-        val error = assertThrows<RemoteError.Http> { dataSource.fetchChampions("16.24.1") }
+        val error = assertThrows<RemoteError.Http> { dataSource.fetchChampions("16.24.1", "pt_BR") }
         assertEquals(503, error.code)
     }
 
@@ -100,7 +112,7 @@ class ChampionRemoteDataSourceTest {
     fun `JSON invalido vira RemoteError InvalidResponse`() = runTest(dispatcher) {
         server.enqueue(jsonResponse("""{"version":"16.24.1","data":{"Zed":{"id":"Zed"}}}"""))
 
-        assertThrows<RemoteError.InvalidResponse> { dataSource.fetchChampions("16.24.1") }
+        assertThrows<RemoteError.InvalidResponse> { dataSource.fetchChampions("16.24.1", "pt_BR") }
     }
 
     @Test
@@ -114,7 +126,7 @@ class ChampionRemoteDataSourceTest {
     fun `fetchChampionDetail pede o campeao no idioma e versao informados`() = runTest(dispatcher) {
         server.enqueue(jsonResponse(fixture("champion_detail.json")))
 
-        dataSource.fetchChampionDetail("16.24.1", "Ahri")
+        dataSource.fetchChampionDetail("16.24.1", "pt_BR", "Ahri")
 
         assertEquals("/cdn/16.24.1/data/pt_BR/champion/Ahri.json", server.takeRequest().url.encodedPath)
     }
@@ -123,7 +135,7 @@ class ChampionRemoteDataSourceTest {
     fun `detalhe mapeia habilidades skins e textos sem marcacao`() = runTest(dispatcher) {
         server.enqueue(jsonResponse(fixture("champion_detail.json")))
 
-        val detail = dataSource.fetchChampionDetail("16.24.1", "Ahri").toDomain("16.24.1")
+        val detail = dataSource.fetchChampionDetail("16.24.1", "pt_BR", "Ahri").toDomain("16.24.1")
 
         assertEquals("a Raposa de Nove Caudas", detail.title)
         assertEquals(
@@ -155,7 +167,7 @@ class ChampionRemoteDataSourceTest {
     fun `detalhe sem o campeao pedido vira InvalidResponse`() = runTest(dispatcher) {
         server.enqueue(jsonResponse(fixture("champion_detail.json")))
 
-        assertThrows<RemoteError.InvalidResponse> { dataSource.fetchChampionDetail("16.24.1", "Zed") }
+        assertThrows<RemoteError.InvalidResponse> { dataSource.fetchChampionDetail("16.24.1", "pt_BR", "Zed") }
     }
 
     @Test

@@ -34,15 +34,16 @@ interface ChampionDao {
     suspend fun getCacheInfo(): CacheInfoEntity?
 
     /**
-     * Troca todo o cache pelos [champions] da [version] de uma vez: quem observa nunca vê o cache pela metade.
-     * Os detalhes salvos são de outra versão e também saem; são baixados de novo quando abertos.
+     * Troca todo o cache pelos [champions] da [version] e do [language] de uma vez: quem observa nunca vê o
+     * cache pela metade.
+     * Os detalhes salvos são de outra versão ou idioma e também saem; são baixados de novo quando abertos.
      */
     @Transaction
-    suspend fun replaceAll(version: String, champions: List<ChampionEntity>) {
+    suspend fun replaceAll(version: String, language: String, champions: List<ChampionEntity>) {
         deleteAll()
         deleteAllDetails()
         insertAll(champions)
-        upsertCacheInfo(CacheInfoEntity(version = version))
+        upsertCacheInfo(CacheInfoEntity(version = version, language = language))
     }
 
     @Query("SELECT * FROM champion_details WHERE id = :id")

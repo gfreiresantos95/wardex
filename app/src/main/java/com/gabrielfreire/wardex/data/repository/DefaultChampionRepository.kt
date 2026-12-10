@@ -9,6 +9,7 @@ import com.gabrielfreire.wardex.data.local.ChampionDetailEntity
 import com.gabrielfreire.wardex.data.local.toDomain
 import com.gabrielfreire.wardex.data.local.toEntity
 import com.gabrielfreire.wardex.data.remote.ChampionRemoteDataSource
+import com.gabrielfreire.wardex.data.remote.DataLanguageProvider
 import com.gabrielfreire.wardex.data.remote.RemoteError
 import com.gabrielfreire.wardex.data.remote.dto.ChampionDetailDto
 import com.gabrielfreire.wardex.data.remote.toDomain
@@ -29,6 +30,7 @@ class DefaultChampionRepository @Inject constructor(
     private val remote: ChampionRemoteDataSource,
     private val dao: ChampionDao,
     private val json: Json,
+    private val languageProvider: DataLanguageProvider,
 ) : ChampionRepository {
 
     override fun observeChampionCount(): Flow<Int> = dao.observeCount()
@@ -41,17 +43,23 @@ class DefaultChampionRepository @Inject constructor(
         pagingSourceFactory = { dao.pagingSource(startPosition = skip) },
     ).flow.map { pagingData -> pagingData.map { it.toDomain() } }
 
+    /** Baixa de novo quando sai um patch novo ou quando o idioma do aparelho muda. */
     override suspend fun refresh(): RefreshResult = try {
+        val language = languageProvider.current()
         val latestVersion = remote.fetchLatestVersion()
-        if (isCacheUpToDate(latestVersion)) {
+        if (isCacheUpToDate(latestVersion, language)) {
             RefreshResult.UpToDate
         } else {
-            val champions = remote.fetchChampions(latestVersion)
+            val champions = remote.fetchChampions(latestVersion, language)
             if (champions.isEmpty()) {
                 // Nunca troca um cache bom por uma lista vazia.
                 RefreshResult.Failed(FailureReason.INVALID_DATA)
             } else {
-                dao.replaceAll(latestVersion, champions.mapIndexed { index, champion -> champion.toEntity(index) })
+                dao.replaceAll(
+                    latestVersion,
+                    language,
+                    champions.mapIndexed { index, champion -> champion.toEntity(index) }
+                )
                 RefreshResult.Updated
             }
         }
@@ -63,13 +71,15 @@ class DefaultChampionRepository @Inject constructor(
         dao.observeDetail(championId).map { it?.toDomainOrNull() }
 
     override suspend fun refreshChampionDetail(championId: String): RefreshResult = try {
-        // Os detalhes seguem a versão da lista salva, para a tela de detalhe combinar com a principal.
-        val version = dao.getCacheInfo()?.version ?: remote.fetchLatestVersion()
+        // Os detalhes seguem a versão e o idioma da lista salva, para a tela de detalhe combinar com a principal.
+        val cacheInfo = dao.getCacheInfo()
+        val version = cacheInfo?.version ?: remote.fetchLatestVersion()
+        val language = cacheInfo?.language ?: languageProvider.current()
         val saved = dao.getDetail(championId)
         if (saved?.version == version && saved.toDomainOrNull() != null) {
             RefreshResult.UpToDate
         } else {
-            val detail = remote.fetchChampionDetail(version, championId)
+            val detail = remote.fetchChampionDetail(version, language, championId)
             dao.upsertDetail(
                 ChampionDetailEntity(
                     id = championId,
@@ -90,8 +100,10 @@ class DefaultChampionRepository @Inject constructor(
         null
     }
 
-    private suspend fun isCacheUpToDate(latestVersion: String): Boolean =
-        dao.getCacheInfo()?.version == latestVersion && dao.count() > 0
+    private suspend fun isCacheUpToDate(latestVersion: String, language: String): Boolean {
+        val info = dao.getCacheInfo()
+        return info?.version == latestVersion && info.language == language && dao.count() > 0
+    }
 
     private fun RemoteError.toFailureReason() = when (this) {
         is RemoteError.Network -> FailureReason.NO_CONNECTION

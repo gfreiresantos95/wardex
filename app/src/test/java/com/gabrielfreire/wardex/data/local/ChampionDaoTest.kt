@@ -42,16 +42,16 @@ class ChampionDaoTest {
             champion("MonkeyKing").toEntity(position = 2),
         )
 
-        dao.replaceAll("16.24.1", entities.reversed())
+        dao.replaceAll("16.24.1", "pt_BR", entities.reversed())
 
         assertEquals(listOf("Zed", "Aatrox", "MonkeyKing"), dao.getAll().map { it.id })
     }
 
     @Test
     fun `replaceAll troca todo o cache e a versao`() = runTest {
-        dao.replaceAll("16.23.1", listOf(champion("Ahri").toEntity(0), champion("Akali").toEntity(1)))
+        dao.replaceAll("16.23.1", "pt_BR", listOf(champion("Ahri").toEntity(0), champion("Akali").toEntity(1)))
 
-        dao.replaceAll("16.24.1", listOf(champion("Zed").toEntity(0)))
+        dao.replaceAll("16.24.1", "pt_BR", listOf(champion("Zed").toEntity(0)))
 
         assertEquals(listOf("Zed"), dao.getAll().map { it.id })
         assertEquals("16.24.1", dao.getCacheInfo()?.version)
@@ -61,7 +61,7 @@ class ChampionDaoTest {
     fun `tags e urls sobrevivem ao ida e volta do banco`() = runTest {
         val original = champion("Aatrox", tags = listOf("Fighter", "Tank"))
 
-        dao.replaceAll("16.24.1", listOf(original.toEntity(0)))
+        dao.replaceAll("16.24.1", "pt_BR", listOf(original.toEntity(0)))
 
         assertEquals(original, dao.getAll().single().toDomain())
     }
@@ -71,7 +71,7 @@ class ChampionDaoTest {
         dao.observeCount().test {
             assertEquals(0, awaitItem())
 
-            dao.replaceAll("16.24.1", listOf(champion("Ahri").toEntity(0), champion("Zed").toEntity(1)))
+            dao.replaceAll("16.24.1", "pt_BR", listOf(champion("Ahri").toEntity(0), champion("Zed").toEntity(1)))
 
             assertEquals(2, awaitItem())
         }
