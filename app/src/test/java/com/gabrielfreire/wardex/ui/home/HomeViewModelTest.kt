@@ -1,0 +1,111 @@
+package com.gabrielfreire.wardex.ui.home
+
+import app.cash.turbine.test
+import com.gabrielfreire.wardex.domain.model.FailureReason
+import com.gabrielfreire.wardex.domain.model.RefreshResult
+import com.gabrielfreire.wardex.domain.usecase.GetChampionsFeedUseCase
+import com.gabrielfreire.wardex.testutil.FakeChampionRepository
+import com.gabrielfreire.wardex.testutil.MainDispatcherRule
+import com.gabrielfreire.wardex.testutil.champion
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+class HomeViewModelTest {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val repository = FakeChampionRepository()
+
+    private fun createViewModel() = HomeViewModel(GetChampionsFeedUseCase(repository), repository)
+
+    private fun champions(count: Int) = (1..count).map { champion("Champion$it") }
+
+    @Test
+    fun `sem cache e baixando mostra Loading`() = runTest {
+        repository.refreshGate = CompletableDeferred()
+
+        createViewModel().uiState.test {
+            assertEquals(HomeUiState.Loading, awaitItem())
+        }
+    }
+
+    @Test
+    fun `download com sucesso mostra o carrossel com 5 campeoes`() = runTest {
+        repository.refreshGate = CompletableDeferred()
+        val viewModel = createViewModel()
+
+        viewModel.uiState.test {
+            assertEquals(HomeUiState.Loading, awaitItem())
+
+            repository.cache.value = champions(20)
+            repository.refreshGate?.complete(Unit)
+
+            val content = expectMostRecentItem() as HomeUiState.Content
+            assertEquals((1..5).map { "Champion$it" }, content.carousel.map { it.id })
+            assertEquals(false, content.isRefreshing)
+            assertEquals(null, content.refreshError)
+        }
+    }
+
+    @Test
+    fun `sem cache e com falha mostra Error com o motivo`() = runTest {
+        repository.nextRefreshResult = RefreshResult.Failed(FailureReason.NO_CONNECTION)
+
+        createViewModel().uiState.test {
+            assertEquals(HomeUiState.Error(FailureReason.NO_CONNECTION), awaitItem())
+        }
+    }
+
+    @Test
+    fun `com cache e com falha mostra os dados salvos e o erro da atualizacao`() = runTest {
+        repository.cache.value = champions(10)
+        repository.nextRefreshResult = RefreshResult.Failed(FailureReason.SERVER)
+
+        createViewModel().uiState.test {
+            val content = awaitItem() as HomeUiState.Content
+            assertEquals(5, content.carousel.size)
+            assertEquals(FailureReason.SERVER, content.refreshError)
+        }
+    }
+
+    @Test
+    fun `dismissRefreshError limpa o erro e mantem os dados`() = runTest {
+        repository.cache.value = champions(10)
+        repository.nextRefreshResult = RefreshResult.Failed(FailureReason.SERVER)
+        val viewModel = createViewModel()
+
+        viewModel.uiState.test {
+            awaitItem()
+            viewModel.dismissRefreshError()
+
+            val content = awaitItem() as HomeUiState.Content
+            assertEquals(null, content.refreshError)
+            assertEquals(5, content.carousel.size)
+        }
+    }
+
+    @Test
+    fun `download sem campeoes mostra Empty`() = runTest {
+        repository.nextRefreshResult = RefreshResult.Updated
+
+        createViewModel().uiState.test {
+            assertEquals(HomeUiState.Empty, awaitItem())
+        }
+    }
+
+    @Test
+    fun `refresh tenta de novo e ignora chamadas enquanto ja esta atualizando`() = runTest {
+        repository.nextRefreshResult = RefreshResult.Failed(FailureReason.NO_CONNECTION)
+        val viewModel = createViewModel()
+        assertEquals(1, repository.refreshCalls)
+
+        repository.refreshGate = CompletableDeferred()
+        viewModel.refresh()
+        viewModel.refresh()
+
+        assertEquals(2, repository.refreshCalls)
+    }
+}

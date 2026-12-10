@@ -1,0 +1,33 @@
+# Configuração do detekt. Só sobrescreve o padrão (buildUponDefaultConfig = true).
+# Regras padrão: https://detekt.dev/docs/rules/
+# Compose Rules: https://mrmans0n.github.io/compose-rules/detekt/
+
+naming:
+  FunctionNaming:
+    # Composables usam PascalCase.
+    ignoreAnnotated: [ 'Composable' ]
+  TopLevelPropertyNaming:
+    # Aceita SCREAMING_SNAKE_CASE e também PascalCase (constantes de Compose: cores, dimensões, test tags).
+    constantPattern: '[A-Z][A-Za-z0-9_]*'
+
+style:
+  MagicNumber:
+    # Valores de tema (cores, tipografia) são a própria definição das constantes.
+    excludes: [ '**/ui/theme/**', '**/test/**', '**/androidTest/**' ]
+  UnusedPrivateMember:
+    # Previews são privadas e só usadas pela IDE.
+    ignoreAnnotated: [ 'Preview', 'PreviewThemes', 'PreviewScreens' ]
+
+complexity:
+  LongParameterList:
+    # Composables costumam receber muitos parâmetros (estado, callbacks, modifier).
+    ignoreAnnotated: [ 'Composable' ]
+
+formatting:
+  active: true
+  autoCorrect: true
+  FunctionNaming:
+    ignoreWhenAnnotatedWith: [ 'Composable' ]
+
+Compose:
+  active: true

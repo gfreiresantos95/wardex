@@ -1,3 +1,28 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt-rBR">
     <string name="app_name">Wardex</string>
+
+    <!-- Tela principal -->
+    <string name="home_title">Campeões</string>
+    <string name="home_featured">Em destaque</string>
+    <string name="home_all_champions">Todos os campeões</string>
+    <string name="home_loading">Carregando campeões…</string>
+    <string name="home_empty">Nenhum campeão encontrado.</string>
+    <string name="home_retry">Tentar novamente</string>
+    <string name="home_carousel_page">Destaque %1$d de %2$d</string>
+    <string name="home_difficulty">Dificuldade %1$d de 10</string>
+
+    <!-- Erros -->
+    <string name="error_no_connection">Sem conexão com a internet. Verifique sua rede e tente novamente.</string>
+    <string name="error_server">O servidor de dados está indisponível no momento. Tente novamente mais tarde.</string>
+    <string name="error_invalid_data">Recebemos dados inesperados do servidor. Tente novamente mais tarde.</string>
+    <string name="error_refresh_no_connection">Sem conexão. Mostrando os dados salvos.</string>
+    <string name="error_refresh_failed">Não foi possível atualizar. Mostrando os dados salvos.</string>
+
+    <!-- Classes dos campeões -->
+    <string name="tag_assassin">Assassino</string>
+    <string name="tag_fighter">Lutador</string>
+    <string name="tag_mage">Mago</string>
+    <string name="tag_marksman">Atirador</string>
+    <string name="tag_support">Suporte</string>
+    <string name="tag_tank">Tanque</string>
 </resources>

@@ -1,0 +1,111 @@
+package com.gabrielfreire.wardex.data.repository
+
+import com.gabrielfreire.wardex.data.local.ChampionDao
+import com.gabrielfreire.wardex.data.local.WardexDatabase
+import com.gabrielfreire.wardex.data.local.toEntity
+import com.gabrielfreire.wardex.data.remote.ChampionRemoteDataSource
+import com.gabrielfreire.wardex.data.remote.RemoteError
+import com.gabrielfreire.wardex.domain.model.FailureReason
+import com.gabrielfreire.wardex.domain.model.RefreshResult
+import com.gabrielfreire.wardex.testutil.champion
+import com.gabrielfreire.wardex.testutil.inMemoryDatabase
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.mockk
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.io.IOException
+
+@RunWith(RobolectricTestRunner::class)
+class DefaultChampionRepositoryTest {
+    private val remote = mockk<ChampionRemoteDataSource>()
+    private lateinit var database: WardexDatabase
+    private lateinit var dao: ChampionDao
+    private lateinit var repository: DefaultChampionRepository
+
+    @Before
+    fun setUp() {
+        database = inMemoryDatabase()
+        dao = database.championDao()
+        repository = DefaultChampionRepository(remote, dao)
+    }
+
+    @After
+    fun tearDown() {
+        database.close()
+    }
+
+    @Test
+    fun `com cache vazio baixa os campeoes e salva na ordem da API`() = runTest {
+        coEvery { remote.fetchLatestVersion() } returns "16.24.1"
+        coEvery { remote.fetchChampions("16.24.1") } returns listOf(champion("Zed"), champion("Aatrox"))
+
+        val result = repository.refresh()
+
+        assertEquals(RefreshResult.Updated, result)
+        assertEquals(listOf("Zed", "Aatrox"), dao.getAll().map { it.id })
+        assertEquals("16.24.1", dao.getCacheInfo()?.version)
+    }
+
+    @Test
+    fun `com cache na versao atual nao baixa os campeoes de novo`() = runTest {
+        dao.replaceAll("16.24.1", listOf(champion("Ahri").toEntity(0)))
+        coEvery { remote.fetchLatestVersion() } returns "16.24.1"
+
+        val result = repository.refresh()
+
+        assertEquals(RefreshResult.UpToDate, result)
+        coVerify(exactly = 0) { remote.fetchChampions(any()) }
+    }
+
+    @Test
+    fun `com patch novo substitui o cache`() = runTest {
+        dao.replaceAll("16.23.1", listOf(champion("Ahri").toEntity(0)))
+        coEvery { remote.fetchLatestVersion() } returns "16.24.1"
+        coEvery { remote.fetchChampions("16.24.1") } returns listOf(champion("Zed"))
+
+        val result = repository.refresh()
+
+        assertEquals(RefreshResult.Updated, result)
+        assertEquals(listOf("Zed"), dao.getAll().map { it.id })
+        assertEquals("16.24.1", dao.getCacheInfo()?.version)
+    }
+
+    @Test
+    fun `sem conexao mantem o cache e informa NO_CONNECTION`() = runTest {
+        dao.replaceAll("16.23.1", listOf(champion("Ahri").toEntity(0)))
+        coEvery { remote.fetchLatestVersion() } throws RemoteError.Network(IOException("offline"))
+
+        val result = repository.refresh()
+
+        assertEquals(RefreshResult.Failed(FailureReason.NO_CONNECTION), result)
+        assertEquals(listOf("Ahri"), dao.getAll().map { it.id })
+    }
+
+    @Test
+    fun `erro HTTP vira SERVER e resposta invalida vira INVALID_DATA`() = runTest {
+        coEvery { remote.fetchLatestVersion() } throws RemoteError.Http(503)
+        assertEquals(RefreshResult.Failed(FailureReason.SERVER), repository.refresh())
+
+        coEvery { remote.fetchLatestVersion() } throws RemoteError.InvalidResponse("quebrado")
+        assertEquals(RefreshResult.Failed(FailureReason.INVALID_DATA), repository.refresh())
+    }
+
+    @Test
+    fun `lista vazia da API nao apaga o cache`() = runTest {
+        dao.replaceAll("16.23.1", listOf(champion("Ahri").toEntity(0)))
+        coEvery { remote.fetchLatestVersion() } returns "16.24.1"
+        coEvery { remote.fetchChampions("16.24.1") } returns emptyList()
+
+        val result = repository.refresh()
+
+        assertEquals(RefreshResult.Failed(FailureReason.INVALID_DATA), result)
+        assertEquals(listOf("Ahri"), dao.getAll().map { it.id })
+        assertEquals("16.23.1", dao.getCacheInfo()?.version)
+    }
+}

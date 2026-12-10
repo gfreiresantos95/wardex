@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <style name="Theme.Wardex" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- O fundo da janela usa a cor de fundo do tema, para não piscar outra cor ao abrir o app. -->
+    <style name="Theme.Wardex" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/wardex_background_light</item>
+    </style>
 </resources>

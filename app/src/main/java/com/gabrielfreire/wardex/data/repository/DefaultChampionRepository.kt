@@ -1,0 +1,63 @@
+package com.gabrielfreire.wardex.data.repository
+
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import androidx.paging.map
+import com.gabrielfreire.wardex.data.local.ChampionDao
+import com.gabrielfreire.wardex.data.local.toDomain
+import com.gabrielfreire.wardex.data.local.toEntity
+import com.gabrielfreire.wardex.data.remote.ChampionRemoteDataSource
+import com.gabrielfreire.wardex.data.remote.RemoteError
+import com.gabrielfreire.wardex.domain.model.Champion
+import com.gabrielfreire.wardex.domain.model.FailureReason
+import com.gabrielfreire.wardex.domain.model.RefreshResult
+import com.gabrielfreire.wardex.domain.repository.ChampionRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class DefaultChampionRepository @Inject constructor(
+    private val remote: ChampionRemoteDataSource,
+    private val dao: ChampionDao,
+) : ChampionRepository {
+
+    override fun observeChampionCount(): Flow<Int> = dao.observeCount()
+
+    override fun observeFirstChampions(count: Int): Flow<List<Champion>> =
+        dao.observeFirst(count).map { entities -> entities.map { it.toDomain() } }
+
+    override fun pagedChampions(skip: Int, pageSize: Int): Flow<PagingData<Champion>> = Pager(
+        config = PagingConfig(pageSize = pageSize, enablePlaceholders = false),
+        pagingSourceFactory = { dao.pagingSource(startPosition = skip) },
+    ).flow.map { pagingData -> pagingData.map { it.toDomain() } }
+
+    override suspend fun refresh(): RefreshResult = try {
+        val latestVersion = remote.fetchLatestVersion()
+        if (isCacheUpToDate(latestVersion)) {
+            RefreshResult.UpToDate
+        } else {
+            val champions = remote.fetchChampions(latestVersion)
+            if (champions.isEmpty()) {
+                // Nunca troca um cache bom por uma lista vazia.
+                RefreshResult.Failed(FailureReason.INVALID_DATA)
+            } else {
+                dao.replaceAll(latestVersion, champions.mapIndexed { index, champion -> champion.toEntity(index) })
+                RefreshResult.Updated
+            }
+        }
+    } catch (e: RemoteError) {
+        RefreshResult.Failed(e.toFailureReason())
+    }
+
+    private suspend fun isCacheUpToDate(latestVersion: String): Boolean =
+        dao.getCacheInfo()?.version == latestVersion && dao.count() > 0
+
+    private fun RemoteError.toFailureReason() = when (this) {
+        is RemoteError.Network -> FailureReason.NO_CONNECTION
+        is RemoteError.Http -> FailureReason.SERVER
+        is RemoteError.InvalidResponse -> FailureReason.INVALID_DATA
+    }
+}
