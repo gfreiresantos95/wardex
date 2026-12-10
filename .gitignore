@@ -1,0 +1,43 @@
+# --- Gradle ---
+.gradle/
+build/
+# Kotlin 2.x (sessões do daemon, caches de compilação)
+.kotlin/
+
+# --- Configuração local / segredos ---
+# SDK path e chaves de API (ex.: RIOT_API_KEY)
+local.properties
+secrets.properties
+*.jks
+*.keystore
+keystore.properties
+
+# --- IDE (Android Studio / IntelliJ) ---
+# Configuração da IDE é específica da máquina (JDK, caminhos); o projeto é definido pelo Gradle.
+.idea/
+*.iml
+*.ipr
+*.iws
+/captures/
+.navigation/
+
+# --- Artefatos de build/release ---
+*.apk
+*.aab
+*.ap_
+*.dex
+/app/release/
+output-metadata.json
+
+# --- Native (NDK/CMake) ---
+.externalNativeBuild/
+.cxx/
+
+# --- Logs e sistema operacional ---
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Claude Code (configurações pessoais; settings.json compartilhado continua versionado) ---
+.claude/settings.local.json
