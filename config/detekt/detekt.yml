@@ -19,6 +19,9 @@ style:
     ignoreAnnotated: [ 'Preview', 'PreviewThemes', 'PreviewScreens' ]
 
 complexity:
+  TooManyFunctions:
+    # DAOs do Room têm uma função por query; dividir em vários DAOs quebraria as transações entre tabelas.
+    ignoreAnnotated: [ 'Dao' ]
   LongParameterList:
     # Composables costumam receber muitos parâmetros (estado, callbacks, modifier).
     ignoreAnnotated: [ 'Composable' ]

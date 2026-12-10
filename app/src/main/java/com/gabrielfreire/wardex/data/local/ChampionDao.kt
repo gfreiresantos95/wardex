@@ -33,16 +33,33 @@ interface ChampionDao {
     @Query("SELECT * FROM cache_info WHERE id = ${CacheInfoEntity.SINGLE_ROW_ID}")
     suspend fun getCacheInfo(): CacheInfoEntity?
 
-    /** Troca todo o cache pelos [champions] da [version] de uma vez: quem observa nunca vê o cache pela metade. */
+    /**
+     * Troca todo o cache pelos [champions] da [version] e do [language] de uma vez: quem observa nunca vê o
+     * cache pela metade.
+     * Os detalhes salvos são de outra versão ou idioma e também saem; são baixados de novo quando abertos.
+     */
     @Transaction
-    suspend fun replaceAll(version: String, champions: List<ChampionEntity>) {
+    suspend fun replaceAll(version: String, language: String, champions: List<ChampionEntity>) {
         deleteAll()
+        deleteAllDetails()
         insertAll(champions)
-        upsertCacheInfo(CacheInfoEntity(version = version))
+        upsertCacheInfo(CacheInfoEntity(version = version, language = language))
     }
+
+    @Query("SELECT * FROM champion_details WHERE id = :id")
+    fun observeDetail(id: String): Flow<ChampionDetailEntity?>
+
+    @Query("SELECT * FROM champion_details WHERE id = :id")
+    suspend fun getDetail(id: String): ChampionDetailEntity?
+
+    @Upsert
+    suspend fun upsertDetail(detail: ChampionDetailEntity)
 
     @Query("DELETE FROM champions")
     suspend fun deleteAll()
+
+    @Query("DELETE FROM champion_details")
+    suspend fun deleteAllDetails()
 
     @Insert
     suspend fun insertAll(champions: List<ChampionEntity>)

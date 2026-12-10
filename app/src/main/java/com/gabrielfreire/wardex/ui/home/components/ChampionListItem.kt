@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,18 +23,22 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.gabrielfreire.wardex.R
 import com.gabrielfreire.wardex.domain.model.Champion
+import com.gabrielfreire.wardex.ui.components.TagLabel
+import com.gabrielfreire.wardex.ui.components.capitalizedTitle
+import com.gabrielfreire.wardex.ui.components.tagLabel
 import com.gabrielfreire.wardex.ui.preview.PreviewData
 import com.gabrielfreire.wardex.ui.preview.PreviewThemes
 import com.gabrielfreire.wardex.ui.preview.WardexPreview
 
-/** Item da lista vertical: ícone, nome, título, classes e dificuldade. */
+/** Item da lista vertical: ícone, nome, título, classes e dificuldade. Abre o detalhe ao ser tocado. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ChampionListItem(
     champion: Champion,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(modifier = modifier.fillMaxWidth()) {
+    Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -84,30 +87,11 @@ fun ChampionListItem(
     }
 }
 
-@Composable
-private fun TagLabel(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        shape = RoundedCornerShape(8.dp),
-        modifier = modifier,
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSecondaryContainer,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-        )
-    }
-}
-
 @PreviewThemes
 @Composable
 private fun ChampionListItemPreview() {
     WardexPreview {
-        ChampionListItem(PreviewData.list.first(), Modifier.padding(16.dp))
+        ChampionListItem(PreviewData.list.first(), onClick = {}, modifier = Modifier.padding(16.dp))
     }
 }
 
@@ -115,6 +99,6 @@ private fun ChampionListItemPreview() {
 @Composable
 private fun ChampionListItemLongTextPreview() {
     WardexPreview {
-        ChampionListItem(PreviewData.list.last(), Modifier.padding(16.dp))
+        ChampionListItem(PreviewData.list.last(), onClick = {}, modifier = Modifier.padding(16.dp))
     }
 }

@@ -1,4 +1,4 @@
-package com.gabrielfreire.wardex.ui.home.components
+package com.gabrielfreire.wardex.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,11 +20,15 @@ import com.gabrielfreire.wardex.R
 import com.gabrielfreire.wardex.ui.preview.PreviewThemes
 import com.gabrielfreire.wardex.ui.preview.WardexPreview
 
+/** Carregamento de tela cheia, com uma [message] explicando o que está sendo carregado. */
 @Composable
-fun FullScreenLoading(modifier: Modifier = Modifier) {
+fun FullScreenLoading(
+    message: String,
+    modifier: Modifier = Modifier,
+) {
     CenteredColumn(modifier) {
         CircularProgressIndicator()
-        Text(text = stringResource(R.string.home_loading), style = MaterialTheme.typography.bodyLarge)
+        Text(text = message, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -64,7 +68,7 @@ private fun CenteredColumn(
 @PreviewThemes
 @Composable
 private fun FullScreenLoadingPreview() {
-    WardexPreview { FullScreenLoading() }
+    WardexPreview { FullScreenLoading(stringResource(R.string.home_loading)) }
 }
 
 @PreviewThemes

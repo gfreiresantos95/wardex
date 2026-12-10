@@ -2,6 +2,7 @@ package com.gabrielfreire.wardex.domain.repository
 
 import androidx.paging.PagingData
 import com.gabrielfreire.wardex.domain.model.Champion
+import com.gabrielfreire.wardex.domain.model.ChampionDetail
 import com.gabrielfreire.wardex.domain.model.RefreshResult
 import kotlinx.coroutines.flow.Flow
 
@@ -21,4 +22,13 @@ interface ChampionRepository {
 
     /** Atualiza o cache se houver versão nova. Nunca lança exceção; falhas vêm em [RefreshResult.Failed]. */
     suspend fun refresh(): RefreshResult
+
+    /** Detalhes salvos do campeão [championId]; nulo enquanto não foram baixados. */
+    fun observeChampionDetail(championId: String): Flow<ChampionDetail?>
+
+    /**
+     * Baixa os detalhes do campeão se ainda não estiverem salvos na mesma versão da lista.
+     * Nunca lança exceção, e uma falha não apaga os detalhes salvos.
+     */
+    suspend fun refreshChampionDetail(championId: String): RefreshResult
 }

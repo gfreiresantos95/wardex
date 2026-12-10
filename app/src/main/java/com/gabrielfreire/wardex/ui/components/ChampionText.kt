@@ -1,4 +1,4 @@
-package com.gabrielfreire.wardex.ui.home.components
+package com.gabrielfreire.wardex.ui.components
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable

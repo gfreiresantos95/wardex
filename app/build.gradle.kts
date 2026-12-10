@@ -37,6 +37,8 @@ android {
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        // Pasta dos schemas do Room, lida pelo MigrationTestHelper nos testes de migração.
+        unitTests.all { it.systemProperty("room.schemaDir", "$projectDir/schemas") }
     }
     buildFeatures {
         compose = true
@@ -79,6 +81,9 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.paging.runtime)
     implementation(libs.androidx.paging.compose)
+
+    // Navegação
+    implementation(libs.androidx.navigation.compose)
 
     // Imagens
     implementation(libs.coil.compose)

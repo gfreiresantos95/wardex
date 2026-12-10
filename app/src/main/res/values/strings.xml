@@ -11,6 +11,26 @@
     <string name="home_carousel_page">Destaque %1$d de %2$d</string>
     <string name="home_difficulty">Dificuldade %1$d de 10</string>
 
+    <!-- Tela de detalhe -->
+    <string name="detail_back">Voltar</string>
+    <string name="detail_loading">Carregando detalhes…</string>
+    <string name="detail_ratings">Atributos</string>
+    <string name="detail_rating_attack">Ataque</string>
+    <string name="detail_rating_defense">Defesa</string>
+    <string name="detail_rating_magic">Magia</string>
+    <string name="detail_rating_difficulty">Dificuldade</string>
+    <string name="detail_rating_value">%1$s: %2$d de 10</string>
+    <string name="detail_resource">Recurso: %1$s</string>
+    <string name="detail_lore">História</string>
+    <string name="detail_abilities">Habilidades</string>
+    <string name="detail_ability_passive">Passiva</string>
+    <string name="detail_ability_cooldown">Recarga: %1$s s</string>
+    <string name="detail_ability_cost">Custo: %1$s</string>
+    <string name="detail_skins">Skins</string>
+    <string name="detail_skin_default">Padrão</string>
+    <string name="detail_ally_tips">Dicas para jogar com %1$s</string>
+    <string name="detail_enemy_tips">Dicas para jogar contra %1$s</string>
+
     <!-- Erros -->
     <string name="error_no_connection">Sem conexão com a internet. Verifique sua rede e tente novamente.</string>
     <string name="error_server">O servidor de dados está indisponível no momento. Tente novamente mais tarde.</string>
