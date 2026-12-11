@@ -70,7 +70,7 @@ Requer o JDK 17 ou superior e o Android SDK com a plataforma 37.
 
 ### Próximos passos
 A versão 1 cumpre todos os requisitos e diferenciais do desafio. As próximas versões estão detalhadas em [docs/PLANEJAMENTO.md](docs/PLANEJAMENTO.md):
-- **Versão 2 (em andamento):** tela de detalhe do campeão (Passo 12), idioma dos dados seguindo o do aparelho (Passo 13), tela inicial com atalhos para as seções (Passo 14), a Fase A da [análise dos dados da Riot](docs/ANALISE-DADOS-RIOT.md) (itens, runas, feitiços e atributos por nível) e ordenação baseada em análises (em análise; ver [docs/PLANEJAMENTO.md](docs/PLANEJAMENTO.md#ordenação-por-popularidade-análise-decisão-pendente)).
+- **Versão 2 (em andamento):** tela de detalhe do campeão (Passo 12), idioma dos dados seguindo o do aparelho (Passo 13), tela inicial com atalhos para as seções (Passo 14), a Fase A da [análise dos dados da Riot](docs/ANALISE-DADOS-RIOT.md) (catálogo de itens no Passo 15; faltam runas, feitiços e atributos por nível) e ordenação baseada em análises (em análise; ver [docs/PLANEJAMENTO.md](docs/PLANEJAMENTO.md#ordenação-por-popularidade-análise-decisão-pendente)).
 - **Versão 3:** modularização do projeto.
 - **Melhorias futuras:** atualizar AGP, Compose e Kotlin 2.5 juntos, migrar para o detekt 2.0 quando for estável e adicionar testes de screenshot.
 
@@ -217,6 +217,29 @@ Registro de cada etapa do desenvolvimento: o que foi feito, como e por quê. Os 
 - **Campeões virou uma seção:** a antiga tela principal (carrossel e lista infinita) agora abre pelo cartão de campeões e ganhou o botão de voltar. O código mudou de `ui/home` para `ui/champions`. Os requisitos do desafio continuam cumpridos por ela.
 - **Atualização em segundo plano:** a tela inicial já atualiza os dados ao abrir, então a lista costuma abrir pronta. Como ela e a lista podem pedir a atualização ao mesmo tempo, o repository passou a rodar uma de cada vez: a segunda encontra os dados em dia e não baixa tudo de novo.
 - **Testes:** 11 testes novos (ViewModel e interface da tela inicial, e no repository a versão dos dados e as atualizações simultâneas), totalizando 83.
+
+### Passo 15: Catálogo de itens
+Primeira entrega da Fase A da [análise dos dados da Riot](docs/ANALISE-DADOS-RIOT.md), aberta pelo cartão "Itens" da tela inicial.
+- **Quais itens:** o `item.json` do Data Dragon traz 863 entradas de todos os mapas e modos. O app mostra só o que o jogador encontra na loja do Summoner's Rift (cerca de 210 itens):
+  - fora: itens de outros mapas, exclusivos de um campeão, escondidos ou que não se compram;
+  - fora: as cópias com id de 6 dígitos (ex.: 323003), que são versões de outros modos e missões com o mesmo nome do original;
+  - fora: variantes com o mesmo nome, como os mascotes da selva (fica uma).
+- **Categorias:** a API não diz se um item é inicial, básico, épico ou lendário, então o app deduz pela receita:
+  - **Iniciais:** não vêm de outros itens nem viram outros (ex.: Lâmina de Doran);
+  - **Básicos:** não vêm de outros, mas viram outros (ex.: Espada Longa);
+  - **Épicos:** vêm de outros e viram outros;
+  - **Lendários:** vêm de outros e não viram mais nada;
+  - **Botas** e **Consumíveis** (poções, elixires e sentinelas) vêm das tags do próprio item.
+- **Catálogo:** busca por nome ou apelido (ex.: "IE", ignorando acentos e maiúsculas), filtro por categoria e lista agrupada na ordem da loja, com ícone, resumo e preço.
+- **Detalhe do item:**
+  - preço total, custo da última combinação e valor de venda;
+  - atributos separados dos efeitos (a descrição da API mistura os dois com marcação do jogo);
+  - **árvore de receita** com todos os níveis de componentes e o preço de cada um;
+  - itens em que ele se transforma.
+
+  Tocar num componente ou numa evolução abre o detalhe dele.
+- **Offline:** os itens ficam no Room (tabelas `items` e `dataset_info`, migração automática 3 → 4) com o patch e o idioma, e são baixados de novo quando um dos dois muda, como os campeões. A tela inicial já os atualiza em segundo plano, então a seção abre sem internet depois do primeiro uso.
+- **Testes:** 33 testes novos (conversão do `item.json` com um recorte real que tem um exemplo de cada regra, rede, repository, migração, busca e receita, ViewModels e interface), totalizando 116. Para confirmar que os testes de conversão detectam erros, a remoção de nomes repetidos foi desligada de propósito, e eles falharam.
 
 ## Licença
 Distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).

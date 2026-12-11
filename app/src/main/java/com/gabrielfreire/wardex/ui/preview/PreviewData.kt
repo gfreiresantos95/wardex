@@ -6,6 +6,10 @@ import com.gabrielfreire.wardex.domain.model.Champion
 import com.gabrielfreire.wardex.domain.model.ChampionDetail
 import com.gabrielfreire.wardex.domain.model.ChampionImages
 import com.gabrielfreire.wardex.domain.model.ChampionRatings
+import com.gabrielfreire.wardex.domain.model.Item
+import com.gabrielfreire.wardex.domain.model.ItemCategory
+import com.gabrielfreire.wardex.domain.model.ItemGold
+import com.gabrielfreire.wardex.domain.model.ItemRecipe
 import com.gabrielfreire.wardex.domain.model.Skin
 import com.gabrielfreire.wardex.domain.usecase.GetChampionsFeedUseCase.Companion.CAROUSEL_SIZE
 
@@ -77,6 +81,54 @@ object PreviewData {
         allyTips = listOf("Use Encanto para iniciar seus combos."),
         enemyTips = listOf("Fique atrás das tropas para dificultar o uso de Encanto."),
         splash = "splash/Ahri",
+    )
+
+    /** Itens de exemplo com uma receita completa: Gume do Infinito ← Espada G. p. C. + Picareta + Capa da Agilidade. */
+    val items: List<Item> = listOf(
+        item("1055", "Lâmina de Doran", ItemCategory.STARTER, total = 450)
+            .copy(stats = listOf("10 de Dano de Ataque")),
+        item("2003", "Poção de Vida", ItemCategory.CONSUMABLE, total = 50),
+        item("1001", "Botas", ItemCategory.BOOTS, total = 300)
+            .copy(stats = listOf("25 de Velocidade de Movimento")),
+        item("1018", "Capa da Agilidade", ItemCategory.BASIC, total = 600).copy(into = listOf("3031")),
+        item("1037", "Picareta", ItemCategory.BASIC, total = 875).copy(into = listOf("3031")),
+        item("1038", "Espada G. p. C.", ItemCategory.BASIC, total = 1300).copy(into = listOf("3031")),
+        item("3031", "Gume do Infinito", ItemCategory.LEGENDARY, total = 3450, from = listOf("1038", "1037", "1018"))
+            .copy(
+                gold = ItemGold(total = 3450, base = 725, sell = 2415),
+                stats = listOf(
+                    "65 de Dano de Ataque",
+                    "25% de Chance de Acerto Crítico",
+                    "40% de Dano de Acerto Crítico",
+                ),
+                effects = "Perfeição: acertos críticos causam dano adicional.",
+            ),
+    )
+
+    val infinityEdge: Item = items.first { it.id == "3031" }
+
+    val infinityEdgeRecipe = ItemRecipe(
+        item = infinityEdge,
+        components = infinityEdge.from.map { id -> ItemRecipe(items.first { it.id == id }, emptyList()) },
+    )
+
+    private fun item(
+        id: String,
+        name: String,
+        category: ItemCategory,
+        total: Int,
+        from: List<String> = emptyList(),
+    ) = Item(
+        id = id,
+        name = name,
+        plaintext = "",
+        stats = emptyList(),
+        effects = "",
+        category = category,
+        gold = ItemGold(total = total, base = total, sell = total * 7 / 10),
+        from = from,
+        into = emptyList(),
+        icon = "item/$id",
     )
 
     private fun champion(

@@ -14,10 +14,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -25,11 +23,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -52,8 +48,8 @@ import com.gabrielfreire.wardex.ui.champions.components.ChampionListItem
 import com.gabrielfreire.wardex.ui.components.BackNavigationIcon
 import com.gabrielfreire.wardex.ui.components.FullScreenLoading
 import com.gabrielfreire.wardex.ui.components.FullScreenMessage
+import com.gabrielfreire.wardex.ui.components.RefreshErrorSnackbar
 import com.gabrielfreire.wardex.ui.components.fullScreenMessage
-import com.gabrielfreire.wardex.ui.components.refreshMessage
 import com.gabrielfreire.wardex.ui.preview.PreviewData
 import com.gabrielfreire.wardex.ui.preview.PreviewScreens
 import com.gabrielfreire.wardex.ui.preview.WardexPreview
@@ -98,7 +94,12 @@ fun ChampionsScreen(
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    RefreshErrorSnackbar(uiState, snackbarHostState, onRefresh, onRefreshErrorDismiss)
+    RefreshErrorSnackbar(
+        refreshError = (uiState as? ChampionsUiState.Content)?.refreshError,
+        snackbarHostState = snackbarHostState,
+        onRetry = onRefresh,
+        onDismiss = onRefreshErrorDismiss,
+    )
 
     Scaffold(
         topBar = {
@@ -127,30 +128,6 @@ fun ChampionsScreen(
                 ChampionsGrid(uiState.carousel, champions, onChampionClick)
             }
         }
-    }
-}
-
-/** Avisa por snackbar quando a atualização falha mas há dados salvos na tela. */
-@Composable
-private fun RefreshErrorSnackbar(
-    uiState: ChampionsUiState,
-    snackbarHostState: SnackbarHostState,
-    onRetry: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val refreshError: FailureReason? = (uiState as? ChampionsUiState.Content)?.refreshError
-    val resources = LocalResources.current
-    val currentOnRetry by rememberUpdatedState(onRetry)
-    val currentOnDismiss by rememberUpdatedState(onDismiss)
-    LaunchedEffect(refreshError) {
-        if (refreshError == null) return@LaunchedEffect
-        val result = snackbarHostState.showSnackbar(
-            message = resources.getString(refreshError.refreshMessage()),
-            actionLabel = resources.getString(R.string.action_retry),
-            duration = SnackbarDuration.Long,
-        )
-        currentOnDismiss()
-        if (result == SnackbarResult.ActionPerformed) currentOnRetry()
     }
 }
 

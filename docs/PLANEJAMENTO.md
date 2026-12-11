@@ -128,6 +128,14 @@ As etapas 0 a 8 foram feitas no repositório anterior; a numeração continua a 
 - [x] Atualização em segundo plano na tela inicial, com o repository rodando uma atualização de cada vez
 - [x] Testes do ViewModel e da interface da tela inicial e do repository
 
+### Etapa 13: catálogo de itens ✅
+- [x] `item.json` do Data Dragon: DTOs e conversão para `Item`, só com os itens da loja do Summoner's Rift
+- [x] Categorias deduzidas pela receita (iniciais, básicos, épicos, lendários) e pelas tags (botas, consumíveis)
+- [x] Cache no Room (tabelas `items` e `dataset_info`, migração automática 3 → 4), com patch e idioma
+- [x] Catálogo com busca e filtro por categoria; detalhe com atributos, efeitos, árvore de receita e evoluções
+- [x] Cartão "Itens" ativo na tela inicial, com atualização em segundo plano
+- [x] Testes de conversão, rede, repository, migração, busca, receita, ViewModels e interface
+
 ## Decisões
 
 1. **Ordenação e critério do carrossel:** na versão 1, os campeões aparecem na ordem em que vêm da API. Na versão 2, a ordenação será alterada com base em análises (ver [Ordenação por popularidade](#ordenação-por-popularidade-análise-decisão-pendente)).
@@ -150,6 +158,7 @@ As etapas 0 a 8 foram feitas no repositório anterior; a numeração continua a 
 8. **Cache dos detalhes (Etapa 10):** os detalhes de cada campeão são baixados quando a tela é aberta e guardados no Room como o JSON que veio da API, com a versão do patch. Guardar o JSON evita uma tabela para cada parte (habilidades, skins, dicas) e as migrações que viriam com elas; a conversão para o domínio acontece na leitura, e um JSON que não abre mais é baixado de novo. Os detalhes seguem a versão da lista salva, para as duas telas mostrarem o mesmo patch, e são apagados quando a lista é trocada por um patch novo.
 9. **Idioma dos dados (Etapa 11):** os dados seguem o idioma do aparelho, sem configuração no app. O Data Dragon recebe o idioma no caminho da URL e tem 28 traduções; o app escolhe a mais próxima: o código exato (ex.: `en_GB`), senão a variante padrão do idioma (`pt-PT` → `pt_BR`, `en-CA` → `en_US`), com espanhol fora da Espanha em `es_MX` e chinês tradicional em `zh_TW`. Idiomas sem tradução usam `en_US`, a língua original dos dados. O idioma fica salvo com o cache: os caches da versão anterior do banco são marcados como `pt_BR` na migração, então quem usa o aparelho em português não baixa nada de novo. Os detalhes seguem o idioma da lista e são apagados quando ela é trocada. A interface do app continua em português; traduzi-la é uma melhoria futura.
 10. **Tela inicial como menu (Etapa 12):** o app abre numa tela que apresenta as seções, em vez de abrir direto na lista de campeões, porque a versão 2 passa a cobrir itens, runas e feitiços (Fase A da [análise dos dados da Riot](ANALISE-DADOS-RIOT.md)). Um menu de cartões numa só tela foi escolhido no lugar de uma barra de navegação inferior: com poucas seções, e várias ainda por fazer, a barra teria abas vazias, e os cartões mostram o conteúdo de cada seção (arte, quantidade, "Em breve"). Se o número de seções crescer, a barra inferior pode ser revista. A tela inicial também mostra o patch dos dados e o aviso legal da Riot.
+11. **Dados além dos campeões (Etapa 13):** cada conjunto de dados (itens agora; runas e feitiços depois) tem o próprio repository, a própria tabela e uma linha em `dataset_info` com o patch e o idioma em que foi baixado. Assim cada seção baixa só o que usa e falha sozinha: um erro ao baixar os itens não impede a lista de campeões. Os campeões continuam no `cache_info`, que já existia; migrá-los para o `dataset_info` não traria ganho agora. Os itens não usam paginação, porque são cerca de 210 e a busca precisa de todos.
 
 ## Ordenação por popularidade (análise, decisão pendente)
 
@@ -190,7 +199,7 @@ App com a tela principal (carrossel + lista infinita), cache offline e dados em 
 - Ordenação do carrossel e da lista com base em análises
 - ~~Idioma dos dados seguindo o idioma do aparelho~~ (Etapa 11)
 - ~~Tela inicial com atalhos para as seções e slogan~~ (Etapa 12)
-- Fase A da [análise dos dados da Riot](ANALISE-DADOS-RIOT.md): itens, runas, feitiços de invocador e atributos por nível (dados do Data Dragon, sem chave)
+- Fase A da [análise dos dados da Riot](ANALISE-DADOS-RIOT.md) (dados do Data Dragon, sem chave): ~~catálogo de itens~~ (Etapa 13), runas, feitiços de invocador e atributos por nível
 
 ### Versão 3
 - Modularização do projeto (por camada e/ou por feature)

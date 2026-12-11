@@ -11,7 +11,7 @@ enum class HomeSection(
     val isAvailable: Boolean,
 ) {
     CHAMPIONS(R.string.home_section_champions, R.string.home_section_champions_description, isAvailable = true),
-    ITEMS(R.string.home_section_items, R.string.home_section_items_description, isAvailable = false),
+    ITEMS(R.string.home_section_items, R.string.home_section_items_description, isAvailable = true),
     RUNES(R.string.home_section_runes, R.string.home_section_runes_description, isAvailable = false),
     SUMMONER_SPELLS(
         R.string.home_section_summoner_spells,

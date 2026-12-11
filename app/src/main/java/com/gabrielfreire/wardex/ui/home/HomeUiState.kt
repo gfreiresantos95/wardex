@@ -13,4 +13,5 @@ data class HomeUiState(
     val dataVersion: String? = null,
     val championCount: Int = 0,
     val featuredChampion: Champion? = null,
+    val itemCount: Int = 0,
 )

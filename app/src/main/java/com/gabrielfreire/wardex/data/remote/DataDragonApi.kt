@@ -2,6 +2,7 @@ package com.gabrielfreire.wardex.data.remote
 
 import com.gabrielfreire.wardex.data.remote.dto.ChampionDetailResponseDto
 import com.gabrielfreire.wardex.data.remote.dto.ChampionListResponseDto
+import com.gabrielfreire.wardex.data.remote.dto.ItemListResponseDto
 import retrofit2.http.GET
 import retrofit2.http.Path
 
@@ -25,4 +26,11 @@ interface DataDragonApi {
         @Path("language") language: String,
         @Path("id") championId: String,
     ): ChampionDetailResponseDto
+
+    /** Todos os itens de uma versão, de todos os mapas e modos. */
+    @GET("cdn/{version}/data/{language}/item.json")
+    suspend fun getItems(
+        @Path("version") version: String,
+        @Path("language") language: String,
+    ): ItemListResponseDto
 }

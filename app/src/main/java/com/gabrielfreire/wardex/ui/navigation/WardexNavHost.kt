@@ -9,6 +9,8 @@ import com.gabrielfreire.wardex.ui.champions.ChampionsRoute
 import com.gabrielfreire.wardex.ui.detail.ChampionDetailRoute
 import com.gabrielfreire.wardex.ui.home.HomeRoute
 import com.gabrielfreire.wardex.ui.home.HomeSection
+import com.gabrielfreire.wardex.ui.items.ItemsRoute
+import com.gabrielfreire.wardex.ui.items.detail.ItemDetailRoute
 import kotlinx.serialization.Serializable
 
 /** Tela inicial: apresenta o app e leva às seções. */
@@ -28,6 +30,19 @@ data class ChampionDetailDestination(val championId: String) {
     }
 }
 
+/** Catálogo de itens da loja. */
+@Serializable
+data object ItemsDestination
+
+/** Detalhe de um item: atributos, efeitos e receita. */
+@Serializable
+data class ItemDetailDestination(val itemId: String) {
+    companion object {
+        /** Nome do argumento na rota; precisa ser igual ao nome da propriedade [itemId]. */
+        const val ARG_ITEM_ID = "itemId"
+    }
+}
+
 /** Navegação entre as telas do app, com rotas tipadas. */
 @Composable
 fun WardexNavHost(modifier: Modifier = Modifier) {
@@ -42,8 +57,9 @@ fun WardexNavHost(modifier: Modifier = Modifier) {
                 onSectionClick = { section ->
                     when (section) {
                         HomeSection.CHAMPIONS -> navController.navigate(ChampionsDestination)
+                        HomeSection.ITEMS -> navController.navigate(ItemsDestination)
                         // Seções ainda sem tela: o cartão fica sem toque, então não chega aqui.
-                        HomeSection.ITEMS, HomeSection.RUNES, HomeSection.SUMMONER_SPELLS -> Unit
+                        HomeSection.RUNES, HomeSection.SUMMONER_SPELLS -> Unit
                     }
                 },
             )
@@ -56,6 +72,18 @@ fun WardexNavHost(modifier: Modifier = Modifier) {
         }
         composable<ChampionDetailDestination> {
             ChampionDetailRoute(onBack = navController::navigateUp)
+        }
+        composable<ItemsDestination> {
+            ItemsRoute(
+                onItemClick = { id -> navController.navigate(ItemDetailDestination(id)) },
+                onBack = navController::navigateUp,
+            )
+        }
+        composable<ItemDetailDestination> {
+            ItemDetailRoute(
+                onItemClick = { id -> navController.navigate(ItemDetailDestination(id)) },
+                onBack = navController::navigateUp,
+            )
         }
     }
 }
