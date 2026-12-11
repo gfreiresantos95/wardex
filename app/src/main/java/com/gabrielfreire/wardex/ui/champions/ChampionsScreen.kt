@@ -1,6 +1,7 @@
 package com.gabrielfreire.wardex.ui.champions
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,6 +11,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -44,11 +46,13 @@ import com.gabrielfreire.wardex.R
 import com.gabrielfreire.wardex.domain.model.Champion
 import com.gabrielfreire.wardex.domain.model.FailureReason
 import com.gabrielfreire.wardex.ui.champions.components.ChampionCarousel
+import com.gabrielfreire.wardex.ui.champions.components.ChampionClassFilters
 import com.gabrielfreire.wardex.ui.champions.components.ChampionListItem
 import com.gabrielfreire.wardex.ui.components.BackNavigationIcon
 import com.gabrielfreire.wardex.ui.components.FullScreenLoading
 import com.gabrielfreire.wardex.ui.components.FullScreenMessage
 import com.gabrielfreire.wardex.ui.components.RefreshErrorSnackbar
+import com.gabrielfreire.wardex.ui.components.SearchField
 import com.gabrielfreire.wardex.ui.components.fullScreenMessage
 import com.gabrielfreire.wardex.ui.preview.PreviewData
 import com.gabrielfreire.wardex.ui.preview.PreviewScreens
@@ -74,6 +78,8 @@ fun ChampionsRoute(
     ChampionsScreen(
         uiState = uiState,
         champions = viewModel.champions.collectAsLazyPagingItems(),
+        onQueryChange = viewModel::onQueryChange,
+        onClassSelect = viewModel::onClassSelect,
         onRefresh = viewModel::refresh,
         onRefreshErrorDismiss = viewModel::dismissRefreshError,
         onChampionClick = onChampionClick,
@@ -87,6 +93,8 @@ fun ChampionsRoute(
 fun ChampionsScreen(
     uiState: ChampionsUiState,
     champions: LazyPagingItems<Champion>,
+    onQueryChange: (String) -> Unit,
+    onClassSelect: (String?) -> Unit,
     onRefresh: () -> Unit,
     onRefreshErrorDismiss: () -> Unit,
     onChampionClick: (championId: String) -> Unit,
@@ -120,12 +128,31 @@ fun ChampionsScreen(
                 FullScreenMessage(stringResource(R.string.champions_empty), contentModifier, onRefresh)
             is ChampionsUiState.Error ->
                 FullScreenMessage(stringResource(uiState.reason.fullScreenMessage()), contentModifier, onRefresh)
-            is ChampionsUiState.Content -> PullToRefreshBox(
-                isRefreshing = uiState.isRefreshing,
-                onRefresh = onRefresh,
-                modifier = contentModifier,
-            ) {
-                ChampionsGrid(uiState.carousel, champions, onChampionClick)
+            is ChampionsUiState.Content -> Column(modifier = contentModifier) {
+                SearchField(
+                    query = uiState.query,
+                    onQueryChange = onQueryChange,
+                    label = stringResource(R.string.champions_search),
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                ChampionClassFilters(
+                    selected = uiState.selectedClass,
+                    onSelect = onClassSelect,
+                    modifier = Modifier.padding(vertical = 8.dp),
+                )
+                PullToRefreshBox(
+                    isRefreshing = uiState.isRefreshing,
+                    onRefresh = onRefresh,
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    val results = uiState.searchResults
+                    when {
+                        results == null -> ChampionsGrid(uiState.carousel, champions, onChampionClick)
+                        results.isEmpty() ->
+                            FullScreenMessage(stringResource(R.string.champions_no_results), Modifier.fillMaxSize())
+                        else -> SearchResultsGrid(results, onChampionClick)
+                    }
+                }
             }
         }
     }
@@ -178,6 +205,31 @@ private fun ChampionsGrid(
     }
 }
 
+/** Resultado da busca: todos os campeões que atendem ao filtro, sem carrossel nem paginação. */
+@Composable
+private fun SearchResultsGrid(
+    results: List<Champion>,
+    onChampionClick: (championId: String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(ListColumnMinWidth),
+        contentPadding = PaddingValues(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier
+            .fillMaxSize()
+            .testTag(ChampionListTestTag),
+    ) {
+        items(results, key = { it.id }) { champion ->
+            ChampionListItem(
+                champion = champion,
+                onClick = { onChampionClick(champion.id) },
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
+    }
+}
+
 private fun LazyGridScope.fullWidthItem(key: String, content: @Composable () -> Unit) {
     item(key = key, span = { GridItemSpan(maxLineSpan) }) { content() }
 }
@@ -201,6 +253,13 @@ private class ChampionsUiStatePreviewProvider : PreviewParameterProvider<Champio
     override val values = sequenceOf(
         ChampionsUiState.Content(carousel = PreviewData.carousel),
         ChampionsUiState.Content(carousel = PreviewData.carousel, isRefreshing = true),
+        ChampionsUiState.Content(
+            carousel = PreviewData.carousel,
+            query = "a",
+            selectedClass = "Mage",
+            searchResults = PreviewData.list.take(2),
+        ),
+        ChampionsUiState.Content(carousel = PreviewData.carousel, query = "xyz", searchResults = emptyList()),
         ChampionsUiState.Loading,
         ChampionsUiState.Error(FailureReason.NO_CONNECTION),
         ChampionsUiState.Empty,
@@ -216,6 +275,8 @@ private fun ChampionsScreenPreview(
         ChampionsScreen(
             uiState = uiState,
             champions = flowOf(PagingData.from(PreviewData.list)).collectAsLazyPagingItems(),
+            onQueryChange = {},
+            onClassSelect = {},
             onRefresh = {},
             onRefreshErrorDismiss = {},
             onChampionClick = {},

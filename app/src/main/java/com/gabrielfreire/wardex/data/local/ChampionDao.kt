@@ -13,6 +13,9 @@ interface ChampionDao {
     @Query("SELECT * FROM champions ORDER BY position")
     suspend fun getAll(): List<ChampionEntity>
 
+    @Query("SELECT * FROM champions ORDER BY position")
+    fun observeAll(): Flow<List<ChampionEntity>>
+
     /** Os primeiros [limit] campeões, na ordem da API. */
     @Query("SELECT * FROM champions ORDER BY position LIMIT :limit")
     fun observeFirst(limit: Int): Flow<List<ChampionEntity>>

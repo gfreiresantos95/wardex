@@ -7,6 +7,7 @@ import androidx.paging.cachedIn
 import com.gabrielfreire.wardex.domain.model.Champion
 import com.gabrielfreire.wardex.domain.model.FailureReason
 import com.gabrielfreire.wardex.domain.model.RefreshResult
+import com.gabrielfreire.wardex.domain.model.filterBy
 import com.gabrielfreire.wardex.domain.repository.ChampionRepository
 import com.gabrielfreire.wardex.domain.usecase.GetChampionsFeedUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -33,6 +34,13 @@ class ChampionsViewModel @Inject constructor(
 
     private val refreshStatus = MutableStateFlow(RefreshStatus())
 
+    /** Busca e filtro por classe escolhidos na tela. */
+    private data class ChampionFilter(val query: String = "", val selectedClass: String? = null) {
+        val isActive: Boolean get() = query.isNotBlank() || selectedClass != null
+    }
+
+    private val filter = MutableStateFlow(ChampionFilter())
+
     /** Idioma do aparelho visto pela tela na última vez; nulo até a primeira composição. */
     private var deviceLanguageTag: String? = null
 
@@ -41,11 +49,19 @@ class ChampionsViewModel @Inject constructor(
 
     val uiState: StateFlow<ChampionsUiState> = combine(
         feed.carousel,
-        repository.observeChampionCount(),
+        repository.observeChampions(),
         refreshStatus,
-    ) { carousel, count, status ->
+        filter,
+    ) { carousel, all, status, filter ->
         when {
-            count > 0 -> ChampionsUiState.Content(carousel, status.isRefreshing, status.error)
+            all.isNotEmpty() -> ChampionsUiState.Content(
+                carousel = carousel,
+                query = filter.query,
+                selectedClass = filter.selectedClass,
+                searchResults = if (filter.isActive) all.filterBy(filter.query, filter.selectedClass) else null,
+                isRefreshing = status.isRefreshing,
+                refreshError = status.error,
+            )
             status.isRefreshing -> ChampionsUiState.Loading
             status.error != null -> ChampionsUiState.Error(status.error)
             else -> ChampionsUiState.Empty
@@ -75,6 +91,15 @@ class ChampionsViewModel @Inject constructor(
         val previous = deviceLanguageTag
         deviceLanguageTag = languageTag
         if (previous != null && previous != languageTag) refresh()
+    }
+
+    fun onQueryChange(query: String) {
+        filter.update { it.copy(query = query) }
+    }
+
+    /** Escolhe a classe do filtro; nula mostra todas. */
+    fun onClassSelect(championClass: String?) {
+        filter.update { it.copy(selectedClass = championClass) }
     }
 
     /** A UI já avisou o usuário sobre a falha da atualização (ex.: a snackbar foi fechada). */

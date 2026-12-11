@@ -40,10 +40,10 @@ import com.gabrielfreire.wardex.ui.components.BackNavigationIcon
 import com.gabrielfreire.wardex.ui.components.FullScreenLoading
 import com.gabrielfreire.wardex.ui.components.FullScreenMessage
 import com.gabrielfreire.wardex.ui.components.RefreshErrorSnackbar
+import com.gabrielfreire.wardex.ui.components.SearchField
 import com.gabrielfreire.wardex.ui.components.fullScreenMessage
 import com.gabrielfreire.wardex.ui.items.components.ItemCategoryFilters
 import com.gabrielfreire.wardex.ui.items.components.ItemListItem
-import com.gabrielfreire.wardex.ui.items.components.ItemSearchField
 import com.gabrielfreire.wardex.ui.items.components.label
 import com.gabrielfreire.wardex.ui.preview.PreviewData
 import com.gabrielfreire.wardex.ui.preview.PreviewScreens
@@ -117,9 +117,10 @@ fun ItemsScreen(
             is ItemsUiState.Error ->
                 FullScreenMessage(stringResource(uiState.reason.fullScreenMessage()), contentModifier, onRefresh)
             is ItemsUiState.Content -> Column(modifier = contentModifier) {
-                ItemSearchField(
+                SearchField(
                     query = uiState.query,
                     onQueryChange = onQueryChange,
+                    label = stringResource(R.string.items_search),
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
                 ItemCategoryFilters(

@@ -241,6 +241,13 @@ Primeira entrega da Fase A da [análise dos dados da Riot](docs/ANALISE-DADOS-RI
 - **Offline:** os itens ficam no Room (tabelas `items` e `dataset_info`, migração automática 3 → 4) com o patch e o idioma, e são baixados de novo quando um dos dois muda, como os campeões. A tela inicial já os atualiza em segundo plano, então a seção abre sem internet depois do primeiro uso.
 - **Testes:** 33 testes novos (conversão do `item.json` com um recorte real que tem um exemplo de cada regra, rede, repository, migração, busca e receita, ViewModels e interface), totalizando 116. Para confirmar que os testes de conversão detectam erros, a remoção de nomes repetidos foi desligada de propósito, e eles falharam.
 
+### Passo 16: Busca de campeões
+- **Busca e filtro:** a seção de campeões ganhou um campo de busca por nome ou título (ignorando acentos e maiúsculas, ex.: "vazio" encontra Kai'Sa) e filtros por classe (assassino, lutador, mago, atirador, suporte e tanque), como os filtros de categoria dos itens.
+- **Como a lista muda:** sem busca nem filtro, a tela continua com o carrossel e a lista infinita, que cumprem os requisitos do desafio. Com busca ou filtro, ela mostra só os campeões encontrados, sem carrossel. São menos de 200 campeões, então a busca filtra em memória a lista inteira salva no Room, sem paginação.
+- **Campo de busca compartilhado:** o campo virou um componente comum (`SearchField`), usado pelos campeões e pelos itens, e as regras de busca (sem acentos) ficaram em um só lugar no domínio.
+- **Atalho de itens com imagem:** o cartão "Itens" da tela inicial ganhou fundo, como o de campeões, com o ícone do primeiro item da resposta da API (o de menor id, hoje as Botas).
+- **Testes:** 11 testes novos (busca no domínio, ViewModel, interface e o item do atalho), totalizando 127.
+
 ## Licença
 Distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).
 

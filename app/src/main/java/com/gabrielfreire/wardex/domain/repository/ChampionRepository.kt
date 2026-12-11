@@ -14,6 +14,9 @@ interface ChampionRepository {
     /** Quantidade de campeões no cache. Zero significa que ainda não há dados para exibir. */
     fun observeChampionCount(): Flow<Int>
 
+    /** Todos os campeões, na ordem da API. Usado pela busca, que filtra em memória. */
+    fun observeChampions(): Flow<List<Champion>>
+
     /** Os primeiros [count] campeões, na ordem da API. Emite de novo quando o cache muda. */
     fun observeFirstChampions(count: Int): Flow<List<Champion>>
 

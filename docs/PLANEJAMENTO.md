@@ -136,6 +136,13 @@ As etapas 0 a 8 foram feitas no repositório anterior; a numeração continua a 
 - [x] Cartão "Itens" ativo na tela inicial, com atualização em segundo plano
 - [x] Testes de conversão, rede, repository, migração, busca, receita, ViewModels e interface
 
+### Etapa 14: busca de campeões ✅
+- [x] Busca por nome ou título e filtro por classe na seção de campeões, filtrando em memória a lista salva
+- [x] Sem busca nem filtro, a tela mantém o carrossel e a lista infinita
+- [x] Campo de busca compartilhado com os itens (`SearchField`) e normalização de texto única no domínio
+- [x] Ícone do primeiro item da API como fundo do cartão "Itens" da tela inicial
+- [x] Testes do domínio, do ViewModel e da interface
+
 ## Decisões
 
 1. **Ordenação e critério do carrossel:** na versão 1, os campeões aparecem na ordem em que vêm da API. Na versão 2, a ordenação será alterada com base em análises (ver [Ordenação por popularidade](#ordenação-por-popularidade-análise-decisão-pendente)).
@@ -199,7 +206,7 @@ App com a tela principal (carrossel + lista infinita), cache offline e dados em 
 - Ordenação do carrossel e da lista com base em análises
 - ~~Idioma dos dados seguindo o idioma do aparelho~~ (Etapa 11)
 - ~~Tela inicial com atalhos para as seções e slogan~~ (Etapa 12)
-- Fase A da [análise dos dados da Riot](ANALISE-DADOS-RIOT.md) (dados do Data Dragon, sem chave): ~~catálogo de itens~~ (Etapa 13), runas, feitiços de invocador e atributos por nível
+- Fase A da [análise dos dados da Riot](ANALISE-DADOS-RIOT.md) (dados do Data Dragon, sem chave): ~~catálogo de itens~~ (Etapa 13), runas, feitiços de invocador, atributos por nível, ~~busca e filtro por classe na lista de campeões~~ (Etapa 14; faltam favoritos), comparação e galeria de skins
 
 ### Versão 3
 - Modularização do projeto (por camada e/ou por feature)
