@@ -5,13 +5,19 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.gabrielfreire.wardex.ui.champions.ChampionsRoute
 import com.gabrielfreire.wardex.ui.detail.ChampionDetailRoute
 import com.gabrielfreire.wardex.ui.home.HomeRoute
+import com.gabrielfreire.wardex.ui.home.HomeSection
 import kotlinx.serialization.Serializable
 
-/** Tela principal: carrossel e lista de campeões. */
+/** Tela inicial: apresenta o app e leva às seções. */
 @Serializable
 data object HomeDestination
+
+/** Seção de campeões: carrossel e lista. */
+@Serializable
+data object ChampionsDestination
 
 /** Tela de detalhe de um campeão. */
 @Serializable
@@ -32,7 +38,21 @@ fun WardexNavHost(modifier: Modifier = Modifier) {
         modifier = modifier,
     ) {
         composable<HomeDestination> {
-            HomeRoute(onChampionClick = { id -> navController.navigate(ChampionDetailDestination(id)) })
+            HomeRoute(
+                onSectionClick = { section ->
+                    when (section) {
+                        HomeSection.CHAMPIONS -> navController.navigate(ChampionsDestination)
+                        // Seções ainda sem tela: o cartão fica sem toque, então não chega aqui.
+                        HomeSection.ITEMS, HomeSection.RUNES, HomeSection.SUMMONER_SPELLS -> Unit
+                    }
+                },
+            )
+        }
+        composable<ChampionsDestination> {
+            ChampionsRoute(
+                onChampionClick = { id -> navController.navigate(ChampionDetailDestination(id)) },
+                onBack = navController::navigateUp,
+            )
         }
         composable<ChampionDetailDestination> {
             ChampionDetailRoute(onBack = navController::navigateUp)

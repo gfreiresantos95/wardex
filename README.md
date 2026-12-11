@@ -1,5 +1,7 @@
 # Wardex
 
+**Visão total, na palma da mão.**
+
 > **Continuação do [desafio-mobile-android](https://github.com/gfreiresantos95/desafio-mobile-android).** O app "Champions" foi encerrado lá na versão 1 e segue aqui com o nome Wardex. A versão 1 foi trazida para este repositório como estava, e as próximas versões são desenvolvidas aqui.
 
 ## Sobre
@@ -68,7 +70,7 @@ Requer o JDK 17 ou superior e o Android SDK com a plataforma 37.
 
 ### Próximos passos
 A versão 1 cumpre todos os requisitos e diferenciais do desafio. As próximas versões estão detalhadas em [docs/PLANEJAMENTO.md](docs/PLANEJAMENTO.md):
-- **Versão 2 (em andamento):** tela de detalhe do campeão (Passo 12), idioma dos dados seguindo o do aparelho (Passo 13) e ordenação baseada em análises (em análise; ver [docs/PLANEJAMENTO.md](docs/PLANEJAMENTO.md#ordenação-por-popularidade-análise-decisão-pendente)).
+- **Versão 2 (em andamento):** tela de detalhe do campeão (Passo 12), idioma dos dados seguindo o do aparelho (Passo 13), tela inicial com atalhos para as seções (Passo 14), a Fase A da [análise dos dados da Riot](docs/ANALISE-DADOS-RIOT.md) (itens, runas, feitiços e atributos por nível) e ordenação baseada em análises (em análise; ver [docs/PLANEJAMENTO.md](docs/PLANEJAMENTO.md#ordenação-por-popularidade-análise-decisão-pendente)).
 - **Versão 3:** modularização do projeto.
 - **Melhorias futuras:** atualizar AGP, Compose e Kotlin 2.5 juntos, migrar para o detekt 2.0 quando for estável e adicionar testes de screenshot.
 
@@ -203,6 +205,18 @@ Registro de cada etapa do desenvolvimento: o que foi feito, como e por quê. Os 
 - **Sem download extra para quem já tinha o app:** a coluna de idioma entrou por uma migração automática (versão 2 → 3) que marca o cache existente como português, o idioma que ele já tinha.
 - **Interface:** os textos do app continuam em português. Traduzir a interface ficou como melhoria futura.
 - **Testes:** 14 testes novos (mapeamento de idiomas, rede, repository, migração e ViewModel), totalizando 72. Um deles confere que todos os idiomas conhecidos pelo Java resultam em um código válido do Data Dragon. Para confirmar que os testes detectam erros, a comparação de idioma do cache foi removida de propósito, e os testes de troca de idioma falharam.
+
+### Passo 14: Tela inicial e slogan
+- **Slogan:** "Visão total, na palma da mão." Ele aparece na tela inicial e no topo deste README.
+- **Por que uma tela inicial:** o app abria direto na lista de campeões, mas a [análise dos dados da Riot](docs/ANALISE-DADOS-RIOT.md) mostrou que dá para oferecer bem mais (itens, runas, feitiços e, com uma chave, perfil de jogador). A tela inicial passa a ser o ponto de partida, com um atalho para cada seção.
+- **O que ela mostra:**
+  - logo, nome e slogan;
+  - o patch dos dados salvos, para o jogador saber se a informação está atualizada (uma das críticas aos concorrentes, na seção 4 da análise);
+  - um cartão por seção: Campeões (com a arte de um campeão e quantos há) e as seções da Fase A, marcadas como "Em breve" até ganharem tela;
+  - o aviso legal exigido pela Riot de que o app não é endossado por ela.
+- **Campeões virou uma seção:** a antiga tela principal (carrossel e lista infinita) agora abre pelo cartão de campeões e ganhou o botão de voltar. O código mudou de `ui/home` para `ui/champions`. Os requisitos do desafio continuam cumpridos por ela.
+- **Atualização em segundo plano:** a tela inicial já atualiza os dados ao abrir, então a lista costuma abrir pronta. Como ela e a lista podem pedir a atualização ao mesmo tempo, o repository passou a rodar uma de cada vez: a segunda encontra os dados em dia e não baixa tudo de novo.
+- **Testes:** 11 testes novos (ViewModel e interface da tela inicial, e no repository a versão dos dados e as atualizações simultâneas), totalizando 83.
 
 ## Licença
 Distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).

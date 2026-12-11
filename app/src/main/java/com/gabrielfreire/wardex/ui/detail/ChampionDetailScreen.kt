@@ -15,8 +15,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -26,7 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -39,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gabrielfreire.wardex.R
 import com.gabrielfreire.wardex.domain.model.ChampionDetail
 import com.gabrielfreire.wardex.domain.model.FailureReason
+import com.gabrielfreire.wardex.ui.components.BackNavigationIcon
 import com.gabrielfreire.wardex.ui.components.FullScreenLoading
 import com.gabrielfreire.wardex.ui.components.FullScreenMessage
 import com.gabrielfreire.wardex.ui.components.TagLabel
@@ -88,14 +86,7 @@ fun ChampionDetailScreen(
                     val title = (uiState as? ChampionDetailUiState.Content)?.detail?.name.orEmpty()
                     Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_arrow_back),
-                            contentDescription = stringResource(R.string.detail_back),
-                        )
-                    }
-                },
+                navigationIcon = { BackNavigationIcon(onBack) },
             )
         },
         modifier = modifier,

@@ -33,6 +33,9 @@ interface ChampionDao {
     @Query("SELECT * FROM cache_info WHERE id = ${CacheInfoEntity.SINGLE_ROW_ID}")
     suspend fun getCacheInfo(): CacheInfoEntity?
 
+    @Query("SELECT * FROM cache_info WHERE id = ${CacheInfoEntity.SINGLE_ROW_ID}")
+    fun observeCacheInfo(): Flow<CacheInfoEntity?>
+
     /**
      * Troca todo o cache pelos [champions] da [version] e do [language] de uma vez: quem observa nunca vê o
      * cache pela metade.

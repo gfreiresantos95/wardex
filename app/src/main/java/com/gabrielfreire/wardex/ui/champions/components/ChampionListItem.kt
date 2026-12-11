@@ -1,4 +1,4 @@
-package com.gabrielfreire.wardex.ui.home.components
+package com.gabrielfreire.wardex.ui.champions.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -77,7 +77,7 @@ fun ChampionListItem(
                 ) {
                     champion.tags.forEach { TagLabel(tagLabel(it)) }
                     Text(
-                        text = stringResource(R.string.home_difficulty, champion.difficulty),
+                        text = stringResource(R.string.champions_difficulty, champion.difficulty),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

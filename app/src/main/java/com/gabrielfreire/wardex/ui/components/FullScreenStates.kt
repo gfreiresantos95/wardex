@@ -42,7 +42,7 @@ fun FullScreenMessage(
     CenteredColumn(modifier) {
         Text(text = message, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
         if (onRetry != null) {
-            Button(onClick = onRetry) { Text(stringResource(R.string.home_retry)) }
+            Button(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
         }
     }
 }
@@ -68,7 +68,7 @@ private fun CenteredColumn(
 @PreviewThemes
 @Composable
 private fun FullScreenLoadingPreview() {
-    WardexPreview { FullScreenLoading(stringResource(R.string.home_loading)) }
+    WardexPreview { FullScreenLoading(stringResource(R.string.champions_loading)) }
 }
 
 @PreviewThemes
@@ -82,5 +82,5 @@ private fun FullScreenMessageWithRetryPreview() {
 @PreviewThemes
 @Composable
 private fun FullScreenMessagePreview() {
-    WardexPreview { FullScreenMessage(message = stringResource(R.string.home_empty)) }
+    WardexPreview { FullScreenMessage(message = stringResource(R.string.champions_empty)) }
 }

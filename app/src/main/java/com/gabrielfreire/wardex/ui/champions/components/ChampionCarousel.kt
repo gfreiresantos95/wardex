@@ -1,4 +1,4 @@
-package com.gabrielfreire.wardex.ui.home.components
+package com.gabrielfreire.wardex.ui.champions.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -68,7 +68,7 @@ fun ChampionCarousel(
             CarouselCard(
                 champion = champions[page],
                 onClick = { onChampionClick(champions[page].id) },
-                pageDescription = stringResource(R.string.home_carousel_page, page + 1, champions.size),
+                pageDescription = stringResource(R.string.champions_carousel_page, page + 1, champions.size),
             )
         }
         PageIndicator(

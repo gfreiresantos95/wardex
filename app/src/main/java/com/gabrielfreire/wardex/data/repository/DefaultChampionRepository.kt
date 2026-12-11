@@ -13,6 +13,7 @@ import com.gabrielfreire.wardex.data.remote.DataLanguageProvider
 import com.gabrielfreire.wardex.data.remote.RemoteError
 import com.gabrielfreire.wardex.data.remote.dto.ChampionDetailDto
 import com.gabrielfreire.wardex.data.remote.toDomain
+import com.gabrielfreire.wardex.data.remote.toFailureReason
 import com.gabrielfreire.wardex.domain.model.Champion
 import com.gabrielfreire.wardex.domain.model.ChampionDetail
 import com.gabrielfreire.wardex.domain.model.FailureReason
@@ -20,6 +21,8 @@ import com.gabrielfreire.wardex.domain.model.RefreshResult
 import com.gabrielfreire.wardex.domain.repository.ChampionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -33,7 +36,12 @@ class DefaultChampionRepository @Inject constructor(
     private val languageProvider: DataLanguageProvider,
 ) : ChampionRepository {
 
+    /** Garante uma atualização de cada vez: a tela inicial e a de campeões podem pedir ao mesmo tempo. */
+    private val refreshMutex = Mutex()
+
     override fun observeChampionCount(): Flow<Int> = dao.observeCount()
+
+    override fun observeDataVersion(): Flow<String?> = dao.observeCacheInfo().map { it?.version }
 
     override fun observeFirstChampions(count: Int): Flow<List<Champion>> =
         dao.observeFirst(count).map { entities -> entities.map { it.toDomain() } }
@@ -44,7 +52,9 @@ class DefaultChampionRepository @Inject constructor(
     ).flow.map { pagingData -> pagingData.map { it.toDomain() } }
 
     /** Baixa de novo quando sai um patch novo ou quando o idioma do aparelho muda. */
-    override suspend fun refresh(): RefreshResult = try {
+    override suspend fun refresh(): RefreshResult = refreshMutex.withLock { refreshCache() }
+
+    private suspend fun refreshCache(): RefreshResult = try {
         val language = languageProvider.current()
         val latestVersion = remote.fetchLatestVersion()
         if (isCacheUpToDate(latestVersion, language)) {
@@ -71,7 +81,7 @@ class DefaultChampionRepository @Inject constructor(
         dao.observeDetail(championId).map { it?.toDomainOrNull() }
 
     override suspend fun refreshChampionDetail(championId: String): RefreshResult = try {
-        // Os detalhes seguem a versão e o idioma da lista salva, para a tela de detalhe combinar com a principal.
+        // Os detalhes seguem a versão e o idioma da lista salva, para a tela de detalhe combinar com a lista.
         val cacheInfo = dao.getCacheInfo()
         val version = cacheInfo?.version ?: remote.fetchLatestVersion()
         val language = cacheInfo?.language ?: languageProvider.current()
@@ -103,11 +113,5 @@ class DefaultChampionRepository @Inject constructor(
     private suspend fun isCacheUpToDate(latestVersion: String, language: String): Boolean {
         val info = dao.getCacheInfo()
         return info?.version == latestVersion && info.language == language && dao.count() > 0
-    }
-
-    private fun RemoteError.toFailureReason() = when (this) {
-        is RemoteError.Network -> FailureReason.NO_CONNECTION
-        is RemoteError.Http -> FailureReason.SERVER
-        is RemoteError.InvalidResponse -> FailureReason.INVALID_DATA
     }
 }

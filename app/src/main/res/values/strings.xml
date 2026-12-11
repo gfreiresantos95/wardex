@@ -1,18 +1,39 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt-rBR">
     <string name="app_name">Wardex</string>
+    <string name="app_slogan">Visão total, na palma da mão.</string>
 
-    <!-- Tela principal -->
-    <string name="home_title">Campeões</string>
-    <string name="home_featured">Em destaque</string>
-    <string name="home_all_champions">Todos os campeões</string>
-    <string name="home_loading">Carregando campeões…</string>
-    <string name="home_empty">Nenhum campeão encontrado.</string>
-    <string name="home_retry">Tentar novamente</string>
-    <string name="home_carousel_page">Destaque %1$d de %2$d</string>
-    <string name="home_difficulty">Dificuldade %1$d de 10</string>
+    <!-- Ações comuns -->
+    <string name="navigate_back">Voltar</string>
+    <string name="action_retry">Tentar novamente</string>
+
+    <!-- Tela inicial -->
+    <string name="home_data_version">Dados do patch %1$s</string>
+    <string name="home_explore">Explorar</string>
+    <string name="home_coming_soon">Em breve</string>
+    <string name="home_section_champions">Campeões</string>
+    <string name="home_section_champions_description">História, habilidades, skins e dicas de cada campeão.</string>
+    <plurals name="home_section_champions_count">
+        <item quantity="one">%1$d campeão</item>
+        <item quantity="other">%1$d campeões</item>
+    </plurals>
+    <string name="home_section_items">Itens</string>
+    <string name="home_section_items_description">Preço, atributos e a receita de cada item.</string>
+    <string name="home_section_runes">Runas</string>
+    <string name="home_section_runes_description">As cinco árvores de runas e o que cada runa faz.</string>
+    <string name="home_section_summoner_spells">Feitiços de invocador</string>
+    <string name="home_section_summoner_spells_description">Recarga e efeito de cada feitiço.</string>
+    <string name="home_legal_notice">O Wardex não é endossado pela Riot Games e não reflete as opiniões da Riot Games nem de ninguém oficialmente envolvido na produção ou no gerenciamento de League of Legends. League of Legends e Riot Games são marcas comerciais ou registradas da Riot Games, Inc. League of Legends © Riot Games, Inc.</string>
+
+    <!-- Tela de campeões -->
+    <string name="champions_title">Campeões</string>
+    <string name="champions_featured">Em destaque</string>
+    <string name="champions_all_champions">Todos os campeões</string>
+    <string name="champions_loading">Carregando campeões…</string>
+    <string name="champions_empty">Nenhum campeão encontrado.</string>
+    <string name="champions_carousel_page">Destaque %1$d de %2$d</string>
+    <string name="champions_difficulty">Dificuldade %1$d de 10</string>
 
     <!-- Tela de detalhe -->
-    <string name="detail_back">Voltar</string>
     <string name="detail_loading">Carregando detalhes…</string>
     <string name="detail_ratings">Atributos</string>
     <string name="detail_rating_attack">Ataque</string>

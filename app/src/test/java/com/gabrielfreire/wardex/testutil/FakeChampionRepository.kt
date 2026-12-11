@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.map
  */
 class FakeChampionRepository : ChampionRepository {
     val cache = MutableStateFlow<List<Champion>>(emptyList())
+    val dataVersion = MutableStateFlow<String?>(null)
     var nextRefreshResult: RefreshResult = RefreshResult.UpToDate
     var refreshGate: CompletableDeferred<Unit>? = null
     var refreshCalls = 0
@@ -27,6 +28,8 @@ class FakeChampionRepository : ChampionRepository {
     val detailRequests = mutableListOf<String>()
 
     override fun observeChampionCount(): Flow<Int> = cache.map { it.size }
+
+    override fun observeDataVersion(): Flow<String?> = dataVersion
 
     override fun observeFirstChampions(count: Int): Flow<List<Champion>> = cache.map { it.take(count) }
 
